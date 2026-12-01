@@ -29,20 +29,16 @@ export class UserStateService {
   private loadSub: Subscription | null = null;
   private cookieCheckSub: Subscription | null = null;
 
-  // Catálogos y datos del usuario servidos desde backend
   readonly requestedVacations = signal<VacationDay[]>([]);
   readonly officeHolidays = signal<OfficeHoliday[]>([]);
   readonly userOfficeName = signal<string | null>(null);
 
-  // Borrador de selección de fechas (YYYY-MM-DD) y filtros de gestión
   readonly selectedDatesSet = signal<ReadonlySet<string>>(new Set<string>());
   readonly requestedFilter = signal<RequestedFilter>('todos');
 
-  // Edición inline de un día de vacaciones ya registrado
   readonly editingVacation = signal<RequestedVacationItem | null>(null);
   readonly editingNewDate = signal<string>('');
 
-  // Estados de carga / operación
   readonly checkingCookie = signal<boolean>(false);
   readonly loading = signal<boolean>(false);
   readonly savingVacations = signal<boolean>(false);
@@ -51,7 +47,6 @@ export class UserStateService {
   readonly apiToken = signal<string | null>(null);
   readonly loadingApiToken = signal<boolean>(false);
 
-  // Estado derivado de sesión y perfil
   readonly mcpEndpointUrl = computed<string>(() => this.api.getMcpEndpointUrl());
   readonly todayKey = computed<string>(() => formatDateKey(new Date()));
   readonly isAuthenticated = computed<boolean>(() => this.userSession.isAuthenticated());
@@ -310,10 +305,6 @@ export class UserStateService {
     });
   }
 
-  // ============================================================================
-  // Selección de fechas y reglas de negocio del calendario
-  // ============================================================================
-
   setRequestedFilter(filter: RequestedFilter): void {
     this.requestedFilter.set(filter);
   }
@@ -409,10 +400,6 @@ export class UserStateService {
       'Ese día ya está pedido como vacaciones. No se puede solicitar dos veces el mismo día.'
     );
   }
-
-  // ============================================================================
-  // Registro, modificación y cancelación de vacaciones en servidor
-  // ============================================================================
 
   submitSelectedVacations(onSessionExpired?: () => void): void {
     const fechas = [...this.selectedDatesSet()].sort();

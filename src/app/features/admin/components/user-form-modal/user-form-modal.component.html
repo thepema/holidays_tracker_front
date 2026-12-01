@@ -184,7 +184,7 @@
               [attr.aria-pressed]="isTeamSelected(team.id)"
             >
               <span class="chip-check" aria-hidden="true">
-                {{ isTeamSelected(team.id) ? '✓' : '＋' }}
+                <app-icon [name]="isTeamSelected(team.id) ? 'check' : 'plus'" [size]="12" [strokeWidth]="2.5" />
               </span>
               <span class="chip-name">{{ team.nombre }}</span>
             </button>

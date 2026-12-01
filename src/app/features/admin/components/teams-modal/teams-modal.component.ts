@@ -16,12 +16,13 @@ import {
   getUserInitials,
 } from '../../../../core/models/user.model';
 import { UserColorPalette, getUserColor } from '../../../../core/models/vacation.model';
+import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { ModalShellComponent } from '../../../../shared/components/modal-shell/modal-shell.component';
 
 @Component({
   selector: 'app-teams-modal',
   standalone: true,
-  imports: [FormsModule, ModalShellComponent],
+  imports: [FormsModule, AppIconComponent, ModalShellComponent],
   templateUrl: './teams-modal.component.html',
   styleUrl: './teams-modal.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

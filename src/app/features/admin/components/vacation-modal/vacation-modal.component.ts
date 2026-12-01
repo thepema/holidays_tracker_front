@@ -9,12 +9,13 @@ import {
 import { FormsModule } from '@angular/forms';
 import { AdminUser, OfficeHoliday, getUserDisplayName } from '../../../../core/models/user.model';
 import { VacationDay } from '../../../../core/models/vacation.model';
+import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { ModalShellComponent } from '../../../../shared/components/modal-shell/modal-shell.component';
 
 @Component({
   selector: 'app-vacation-modal',
   standalone: true,
-  imports: [FormsModule, ModalShellComponent],
+  imports: [FormsModule, AppIconComponent, ModalShellComponent],
   templateUrl: './vacation-modal.component.html',
   styleUrl: './vacation-modal.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

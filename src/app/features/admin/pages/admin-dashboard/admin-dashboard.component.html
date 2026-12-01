@@ -31,7 +31,9 @@
             (click)="openConfirmReminderModal()"
             title="Enviar correo de recordatorio de vacaciones a todos los usuarios autenticados"
           >
-            <span class="reminder-icon" aria-hidden="true">✉</span>
+            <span class="reminder-icon" aria-hidden="true">
+              <app-icon name="mail" [size]="15" />
+            </span>
             <span>{{ state.sendingReminders() ? 'Enviando recordatorio…' : 'Recordar vacaciones' }}</span>
           </button>
           <button
@@ -40,7 +42,9 @@
             (click)="openExportExcelModal()"
             title="Exportar vacaciones a Excel"
           >
-            <span class="export-icon" aria-hidden="true">⬇</span>
+            <span class="export-icon" aria-hidden="true">
+              <app-icon name="download" [size]="15" />
+            </span>
             <span>Exportar a Excel</span>
           </button>
         }
@@ -69,8 +73,6 @@
           [selectedOfficeId]="state.selectedOfficeFilter()"
           [deletingVacationId]="state.deletingVacationId()"
           (monthChange)="handleCalendarMonthChange($event)"
-          (teamFilterChange)="state.setTeamFilter($event)"
-          (officeFilterChange)="state.setOfficeFilter($event)"
           (deleteVacation)="handleDeleteVacationFromCalendar($event)"
         />
 
@@ -191,15 +193,16 @@
     (closeModal)="closeModal()"
   >
     <div class="confirm-body">
-      <div class="confirm-icon" aria-hidden="true">✉</div>
+      <div class="confirm-icon" aria-hidden="true">
+        <app-icon name="mail" [size]="24" />
+      </div>
       <p class="confirm-text">
-        Se enviará un correo electrónico a
+        Se enviará un recordatorio por correo a
         <strong>
           {{ state.authenticatedUsersCount() }}
-          {{ state.authenticatedUsersCount() === 1 ? 'usuario autenticado' : 'usuarios autenticados' }}
+          {{ state.authenticatedUsersCount() === 1 ? 'usuario activo' : 'usuarios activos' }}
         </strong>
-        para recordarles que entren en la aplicación y registren sus vacaciones previstas para los
-        próximos meses.
+        para que registren sus próximas vacaciones.
       </p>
       <div class="confirm-actions">
         <button

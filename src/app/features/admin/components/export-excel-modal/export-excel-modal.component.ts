@@ -14,12 +14,13 @@ import {
   getMonthLabel,
   getPreviousMonthAndYear,
 } from '../../../../core/utils/excel-export';
+import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { ModalShellComponent } from '../../../../shared/components/modal-shell/modal-shell.component';
 
 @Component({
   selector: 'app-export-excel-modal',
   standalone: true,
-  imports: [FormsModule, ModalShellComponent],
+  imports: [FormsModule, AppIconComponent, ModalShellComponent],
   templateUrl: './export-excel-modal.component.html',
   styleUrl: './export-excel-modal.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

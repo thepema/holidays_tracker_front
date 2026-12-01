@@ -1,0 +1,266 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ========================================================================== */
+/* Escenario del carrusel / swiper                                            */
+/* ========================================================================== */
+.carousel-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 4px 0;
+}
+
+.carousel-track-window {
+  flex: 1 1 auto;
+  width: 100%;
+  overflow: hidden;
+  padding: 8px 0 16px;
+  margin: 0 46px;
+}
+
+.carousel-track {
+  display: flex;
+  align-items: stretch;
+  gap: var(--slide-gap, 16px);
+  margin: 0 auto;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* Modo 1 diapositiva centrada con vista previa lateral */
+.carousel-stage.mode-single .carousel-track {
+  --slide-gap: 20px;
+  width: min(840px, 86%);
+  transform: translate3d(
+    calc(var(--active-index) * -1 * (100% + var(--slide-gap))),
+    0,
+    0
+  );
+}
+
+.carousel-stage.mode-single .swiper-slide {
+  flex: 0 0 100%;
+  padding: 20px 22px;
+}
+
+/* Modo 2 diapositivas simultáneas */
+.carousel-stage.mode-double .carousel-track {
+  --slide-gap: 16px;
+  width: 100%;
+  transform: translate3d(
+    calc(var(--active-index) * -1 * ((100% + var(--slide-gap)) / 2)),
+    0,
+    0
+  );
+}
+
+.carousel-stage.mode-double .swiper-slide {
+  flex: 0 0 calc((100% - var(--slide-gap)) / 2);
+  padding: 16px 14px;
+  border-radius: 16px;
+}
+
+/* Tarjeta de cada diapositiva */
+.swiper-slide {
+  position: relative;
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: 18px;
+  padding: 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-card);
+  box-sizing: border-box;
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.38s ease,
+    border-color 0.25s ease,
+    box-shadow 0.38s ease;
+}
+
+.swiper-slide.is-active {
+  transform: scale(1);
+  opacity: 1;
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-card-hover);
+  z-index: 2;
+}
+
+.swiper-slide.is-prev-peek,
+.swiper-slide.is-next-peek {
+  transform: scale(0.94);
+  opacity: 0.52;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.swiper-slide.is-prev-peek:hover,
+.swiper-slide.is-next-peek:hover {
+  transform: scale(0.96);
+  opacity: 0.82;
+  border-color: var(--accent-light);
+}
+
+.swiper-slide.is-far {
+  transform: scale(0.88);
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+/* Etiqueta interactiva en diapositivas laterales en vista previa */
+.peek-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(250, 249, 245, 0.12);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.swiper-slide.is-prev-peek:hover .peek-overlay,
+.swiper-slide.is-next-peek:hover .peek-overlay {
+  opacity: 1;
+}
+
+.peek-cta {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--accent-primary);
+  color: var(--text-on-accent);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: capitalize;
+  box-shadow: var(--shadow-dropdown);
+}
+
+/* Flechas circulares laterales flotantes */
+.stage-side-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-glass);
+  backdrop-filter: blur(8px);
+  color: var(--accent-primary);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-card-hover);
+  transition: all 0.18s ease;
+}
+
+.stage-side-arrow.left {
+  left: 0;
+}
+
+.stage-side-arrow.right {
+  right: 0;
+}
+
+.stage-side-arrow:hover:not(:disabled) {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: var(--text-on-accent);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.stage-side-arrow:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.arrow-glyph {
+  font-size: 24px;
+  line-height: 1;
+  margin-top: -2px;
+}
+
+/* Pie: indicadores de diapositiva + slot proyectado */
+.carousel-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 4px 4px 0;
+}
+
+.carousel-dots {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.carousel-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: none;
+  background: var(--border-strong);
+  padding: 0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.carousel-dot.has-highlight {
+  background: var(--accent-light);
+}
+
+.carousel-dot.active {
+  width: 28px;
+  background: var(--accent-primary);
+}
+
+/* ========================================================================== */
+/* Adaptación Responsiva                                                      */
+/* ========================================================================== */
+@media (max-width: 980px) {
+  .carousel-stage.mode-double .carousel-track {
+    width: 100%;
+    transform: translate3d(
+      calc(var(--active-index) * -1 * (100% + var(--slide-gap))),
+      0,
+      0
+    );
+  }
+
+  .carousel-stage.mode-double .swiper-slide {
+    flex: 0 0 100%;
+  }
+}
+
+@media (max-width: 720px) {
+  .carousel-track-window {
+    margin: 0 38px;
+  }
+
+  .stage-side-arrow {
+    width: 34px;
+    height: 34px;
+  }
+
+  .arrow-glyph {
+    font-size: 20px;
+  }
+
+  .swiper-slide {
+    padding: 14px 10px;
+  }
+}

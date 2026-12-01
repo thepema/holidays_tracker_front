@@ -6,7 +6,6 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import {
   AdminOffice,
   AdminTeam,
@@ -20,11 +19,21 @@ import {
   formatDateKey,
   getUserColor,
 } from '../../../../core/models/vacation.model';
+import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
+import {
+  CalendarCellEvent,
+  MonthCalendarGridComponent,
+} from '../../../../shared/components/month-calendar-grid/month-calendar-grid.component';
+import {
+  buildMonthBaseCells,
+  formatFullDateEs,
+  formatMonthTitle,
+} from '../../../../shared/utils/calendar.utils';
 
 @Component({
   selector: 'app-vacation-calendar',
   standalone: true,
-  imports: [FormsModule],
+  imports: [AppIconComponent, MonthCalendarGridComponent],
   templateUrl: './vacation-calendar.component.html',
   styleUrl: './vacation-calendar.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,19 +51,7 @@ export class VacationCalendarComponent {
   readonly deletingVacationId = input<number | null>(null);
 
   readonly monthChange = output<{ year: number; month: number }>();
-  readonly teamFilterChange = output<number | null>();
-  readonly officeFilterChange = output<number | null>();
   readonly deleteVacation = output<{ vacacionId: number; fullName: string; fecha: string }>();
-
-  protected readonly weekDays = [
-    { full: 'Lun', short: 'L' },
-    { full: 'Mar', short: 'M' },
-    { full: 'Mié', short: 'X' },
-    { full: 'Jue', short: 'J' },
-    { full: 'Vie', short: 'V' },
-    { full: 'Sáb', short: 'S' },
-    { full: 'Dom', short: 'D' },
-  ] as const;
 
   protected readonly selectedDateKey = signal<string | null>(null);
 
@@ -75,19 +72,12 @@ export class VacationCalendarComponent {
   });
 
   protected readonly monthTitle = computed<string>(() =>
-    new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' }).format(
-      new Date(this.currentYear(), this.currentMonth() - 1, 1)
-    )
+    formatMonthTitle(new Date(this.currentYear(), this.currentMonth() - 1, 1))
   );
 
   protected readonly calendarCells = computed<CalendarDayCell[]>(() => {
     const year = this.currentYear();
     const monthIndex = this.currentMonth() - 1;
-
-    const firstDayOfMonth = new Date(year, monthIndex, 1);
-    const offset = (firstDayOfMonth.getDay() + 6) % 7;
-    const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
-    const todayKey = formatDateKey(new Date());
 
     const holidaysByDate = new Map<string, OfficeHoliday[]>();
     for (const h of this.holidays()) {
@@ -148,43 +138,30 @@ export class VacationCalendarComponent {
       }
     }
 
-    const emptyCells: CalendarDayCell[] = Array.from({ length: offset }, () => ({
-      date: null,
-      dayNumber: null,
-      dateKey: null,
-      isToday: false,
-      isWeekend: false,
-      isHoliday: false,
-      holidays: [],
-      vacationCount: 0,
-      userNames: [],
-      users: [],
-    }));
+    return buildMonthBaseCells(year, monthIndex).map((baseCell) => {
+      if (!baseCell.dateKey) {
+        return {
+          ...baseCell,
+          holidays: [],
+          vacationCount: 0,
+          userNames: [],
+          users: [],
+        };
+      }
 
-    const dayCells: CalendarDayCell[] = Array.from({ length: daysInMonth }, (_, idx) => {
-      const date = new Date(year, monthIndex, idx + 1);
-      const dateKey = formatDateKey(date);
-      const dayOfWeek = date.getDay();
-      const dateUsersMap = usersByDate.get(dateKey);
+      const dateUsersMap = usersByDate.get(baseCell.dateKey);
       const dayUsers = dateUsersMap ? [...dateUsersMap.values()] : [];
-      const userNames = dayUsers.map((u) => u.fullName);
-      const dayHolidays = holidaysByDate.get(dateKey) ?? [];
+      const dayHolidays = holidaysByDate.get(baseCell.dateKey) ?? [];
 
       return {
-        date,
-        dayNumber: idx + 1,
-        dateKey,
-        isToday: dateKey === todayKey,
-        isWeekend: dayOfWeek === 0 || dayOfWeek === 6,
+        ...baseCell,
         isHoliday: dayHolidays.length > 0,
         holidays: dayHolidays,
         vacationCount: dayUsers.length,
-        userNames,
+        userNames: dayUsers.map((u) => u.fullName),
         users: dayUsers,
       };
     });
-
-    return [...emptyCells, ...dayCells];
   });
 
   protected readonly monthVacationUsers = computed<CalendarVacationUser[]>(() => {
@@ -214,34 +191,33 @@ export class VacationCalendarComponent {
 
   protected readonly selectedDateFormatted = computed<string>(() => {
     const cell = this.selectedCell();
-    if (!cell?.date) {
-      return '';
-    }
-    return new Intl.DateTimeFormat('es-ES', {
-      weekday: 'long',
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    }).format(cell.date);
+    return cell?.date ? formatFullDateEs(cell.date) : '';
   });
 
-  protected onTeamSelectChange(value: string | number | null): void {
-    if (value === null || value === '' || value === 'all') {
-      this.teamFilterChange.emit(null);
-      return;
-    }
-    const parsed = Number(value);
-    this.teamFilterChange.emit(Number.isInteger(parsed) && parsed > 0 ? parsed : null);
-  }
+  protected readonly isCellActionable = (cell: CalendarDayCell): boolean =>
+    cell.vacationCount > 0 || cell.isHoliday;
 
-  protected onOfficeSelectChange(value: string | number | null): void {
-    if (value === null || value === '' || value === 'all') {
-      this.officeFilterChange.emit(null);
-      return;
+  protected readonly getCellClasses = (cell: CalendarDayCell): Record<string, boolean> => ({
+    'has-vacations': cell.vacationCount > 0,
+    'is-selected': this.selectedDateKey() === cell.dateKey,
+  });
+
+  protected readonly getCellAriaLabel = (cell: CalendarDayCell): string | null => {
+    if (!cell.dayNumber || !this.isCellActionable(cell)) {
+      return null;
     }
-    const parsed = Number(value);
-    this.officeFilterChange.emit(Number.isInteger(parsed) && parsed > 0 ? parsed : null);
-  }
+    return (
+      'Día ' +
+      cell.dayNumber +
+      (cell.isHoliday ? ', festivo: ' + this.holidayTooltip(cell.holidays) : '') +
+      (cell.vacationCount > 0
+        ? ', ' + cell.vacationCount + ' de vacaciones: ' + cell.userNames.join(', ')
+        : '')
+    );
+  };
+
+  protected readonly isCellPressed = (cell: CalendarDayCell): boolean =>
+    this.selectedDateKey() === cell.dateKey;
 
   protected holidayTooltip(holidays: OfficeHoliday[]): string {
     return holidays
@@ -275,6 +251,10 @@ export class VacationCalendarComponent {
     const hasTodayVacations = this.vacations().some((v) => v.fecha === todayKey);
     const hasTodayHolidays = this.holidays().some((h) => h.fecha === todayKey);
     this.selectedDateKey.set(hasTodayVacations || hasTodayHolidays ? todayKey : null);
+  }
+
+  protected onDayClick(ev: CalendarCellEvent<CalendarDayCell>): void {
+    this.selectDay(ev.cell);
   }
 
   protected selectDay(cell: CalendarDayCell): void {

@@ -40,7 +40,9 @@
 
         @if (auth.loginError()) {
           <div class="error-box" role="alert">
-            <span class="error-dot">!</span>
+            <span class="error-dot" aria-hidden="true">
+              <app-icon name="alert" [size]="14" />
+            </span>
             <span>{{ auth.loginError() }}</span>
           </div>
         }
@@ -51,7 +53,7 @@
           [disabled]="auth.loading() || !password().trim()"
         >
           <span>{{ auth.loading() ? 'Entrando…' : 'Entrar' }}</span>
-          <span aria-hidden="true">→</span>
+          <app-icon name="arrow-right" [size]="16" />
         </button>
       </form>
 

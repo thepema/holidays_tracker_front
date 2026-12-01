@@ -25,7 +25,8 @@
           [disabled]="!pickerDate() || !!pickerHolidayWarning()"
           (click)="appendPickerDate()"
         >
-          ＋ Añadir a la lista
+          <app-icon name="plus" [size]="14" />
+          <span>Añadir</span>
         </button>
       </div>
       @if (pickerHolidayWarning(); as warning) {
@@ -96,7 +97,12 @@
                 (click)="onDeleteVacation(item)"
                 title="Eliminar este día de vacaciones"
               >
-                {{ deletingVacationId() === item.id ? 'Eliminando…' : '✕ Eliminar' }}
+                @if (deletingVacationId() === item.id) {
+                  <span>Eliminando…</span>
+                } @else {
+                  <app-icon name="x" [size]="13" />
+                  <span>Eliminar</span>
+                }
               </button>
             }
           </li>

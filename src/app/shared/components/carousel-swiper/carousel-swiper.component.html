@@ -1,0 +1,91 @@
+<div
+  class="carousel-stage"
+  [class.mode-single]="visibleCount() === 1"
+  [class.mode-double]="visibleCount() === 2"
+>
+  <button
+    type="button"
+    class="stage-side-arrow left"
+    [disabled]="!canGoPrev()"
+    (click)="prev()"
+    [attr.aria-label]="prevAriaLabel()"
+    [attr.title]="prevButtonTitle()"
+  >
+    <app-icon name="chevron-left" [size]="20" />
+  </button>
+
+  <div class="carousel-track-window">
+    <div
+      class="carousel-track"
+      [style.--active-index]="clampedActiveIndex()"
+      [style.--visible-count]="visibleCount()"
+    >
+      @for (item of items(); track item.key; let idx = $index) {
+        <article
+          class="swiper-slide"
+          [class.is-active]="isSlideActive(idx)"
+          [class.is-prev-peek]="isSlidePrevPeek(idx)"
+          [class.is-next-peek]="isSlideNextPeek(idx)"
+          [class.is-far]="
+            !isSlideActive(idx) && !isSlidePrevPeek(idx) && !isSlideNextPeek(idx)
+          "
+          (click)="onSlideClick(idx, $event)"
+        >
+          @if (slideTemplate(); as tpl) {
+            <ng-container
+              *ngTemplateOutlet="
+                tpl;
+                context: {
+                  $implicit: item,
+                  index: idx,
+                  isActive: isSlideActive(idx),
+                  isPrevPeek: isSlidePrevPeek(idx),
+                  isNextPeek: isSlideNextPeek(idx)
+                }
+              "
+            />
+          }
+
+          @if (!isSlideActive(idx) && peekLabelFor(item); as peekText) {
+            <div class="peek-overlay" aria-hidden="true">
+              <span class="peek-cta">{{ peekText }}</span>
+            </div>
+          }
+        </article>
+      }
+    </div>
+  </div>
+
+  <button
+    type="button"
+    class="stage-side-arrow right"
+    [disabled]="!canGoNext()"
+    (click)="next()"
+    [attr.aria-label]="nextAriaLabel()"
+    [attr.title]="nextButtonTitle()"
+  >
+    <app-icon name="chevron-right" [size]="20" />
+  </button>
+</div>
+
+@if (showFooter()) {
+  <footer class="carousel-footer-bar">
+    @if (showDots()) {
+      <div class="carousel-dots" role="tablist" [attr.aria-label]="dotsAriaLabel()">
+        @for (item of items(); track item.key; let idx = $index) {
+          <button
+            type="button"
+            class="carousel-dot"
+            [class.active]="isSlideActive(idx)"
+            [class.has-highlight]="isDotHighlighted(item, idx)"
+            (click)="goTo(idx)"
+            [attr.aria-label]="'Ir a ' + resolveItemLabel(item)"
+            [attr.title]="resolveItemLabel(item)"
+          ></button>
+        }
+      </div>
+    }
+
+    <ng-content select="[swiperFooterRight]" />
+  </footer>
+}

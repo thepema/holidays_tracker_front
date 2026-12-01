@@ -1,219 +1,193 @@
 <div class="invitation-shell">
   <main class="invitation-page">
     <div class="activation-card">
-
-    <!-- Marca / Cabecera -->
-    <header class="card-brand">
-      <div class="brand-logo">
-        <span class="brand-mark">h</span>
-        <span class="brand-text">holidays<span class="brand-light"> tracker</span></span>
-      </div>
-      <span class="badge-role">Acceso de usuario</span>
-    </header>
-
-    <!-- ESTADO 1: CARGANDO -->
-    @if (state() === 'cargando') {
-      <div class="state-container loading-state" role="status" aria-live="polite">
-        <div class="spinner-wrapper">
-          <div class="spinner"></div>
+      <header class="card-brand">
+        <div class="brand-logo">
+          <span class="brand-mark">h</span>
+          <span class="brand-text">holidays<span class="brand-light"> tracker</span></span>
         </div>
-        <h1 class="state-title">Activando tu acceso…</h1>
-        <p class="state-description">
-          Estamos verificando tu código de invitación y configurando tu sesión.
-          Por favor, no cierres esta ventana.
-        </p>
-      </div>
-    }
+        <span class="badge-role">Acceso de usuario</span>
+      </header>
 
-    <!-- ESTADO 2: ÉXITO -->
-    @if (state() === 'exito') {
-      <div class="state-container success-state">
-        <div class="status-icon-circle success-circle" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-        </div>
-
-        <h1 class="state-title">¡Sesión activada con éxito!</h1>
-        <p class="state-description">
-          Hola <strong>{{ userDisplayName() }}</strong>, tu cuenta ha sido vinculada correctamente a este navegador.
-        </p>
-
-        <!-- Bloque del código de recuperación -->
-        <section class="recovery-section">
-          <div class="recovery-header">
-            <span class="recovery-label">Tu código de recuperación personal</span>
-            <span class="badge-vital">Vital</span>
+      @if (state() === 'cargando') {
+        <div class="state-container loading-state" role="status" aria-live="polite">
+          <div class="spinner-wrapper">
+            <div class="spinner"></div>
           </div>
-
-          <div class="recovery-code-box">
-            <code class="recovery-code">{{ recoveryCode() }}</code>
-          </div>
-
-          <div class="recovery-actions">
-            <button
-              type="button"
-              class="btn-action"
-              (click)="copyRecoveryCode()"
-              [class.copied]="copied()"
-            >
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                @if (copied()) {
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                } @else {
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                }
-              </svg>
-              <span>{{ copied() ? '¡Copiado!' : 'Copiar código' }}</span>
-            </button>
-
-            <button
-              type="button"
-              class="btn-action"
-              (click)="downloadRecoveryCode()"
-            >
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-              <span>Descargar (.txt)</span>
-            </button>
-          </div>
-        </section>
-
-        <!-- Advertencia destacada -->
-        <div class="warning-banner" role="alert">
-          <div class="warning-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-              <line x1="12" y1="9" x2="12" y2="13"></line>
-              <line x1="12" y1="17" x2="12.01" y2="17"></line>
-            </svg>
-          </div>
-          <div class="warning-content">
-            <h2 class="warning-title">Guarda este código en un lugar seguro</h2>
-            <p class="warning-text">
-              Tu sesión ha quedado guardada en este navegador y <strong>no caducará</strong>.
-              Sin embargo, <strong>debes conservar este código</strong> para poder iniciar sesión desde otro navegador o resetear tu acceso si alguna vez borras o pierdes la cookie de navegación.
-            </p>
-            <a routerLink="/guia-acceso" class="warning-guide-link">
-              Ver guía sobre cómo funciona tu sesión y este código →
-            </a>
-          </div>
-        </div>
-
-        <!-- Confirmación y botón de continuar -->
-        <div class="confirmation-section">
-          <label class="confirm-checkbox">
-            <input
-              type="checkbox"
-              [checked]="codeConfirmed()"
-              (change)="toggleConfirmed()"
-            />
-            <span>He copiado y guardado mi código de recuperación en un lugar seguro.</span>
-          </label>
-
-          <button
-            type="button"
-            class="btn-primary continue-btn"
-            [disabled]="!codeConfirmed()"
-            (click)="continueToApp()"
-          >
-            <span>Entrar a Holidays Tracker</span>
-            <span aria-hidden="true">→</span>
-          </button>
-        </div>
-      </div>
-    }
-
-    <!-- ESTADO 3: ERROR -->
-    @if (state() === 'error') {
-      <div class="state-container error-state" role="alert">
-        <div class="status-icon-circle error-circle" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="15" y1="9" x2="9" y2="15"></line>
-            <line x1="9" y1="9" x2="15" y2="15"></line>
-          </svg>
-        </div>
-
-        <h1 class="state-title">No se pudo activar la invitación</h1>
-        <p class="state-description">{{ errorMessage() }}</p>
-
-        <div class="info-help-box">
-          <p>
-            El enlace de invitación es de <strong>un solo uso</strong>: puede haber caducado, haber sido utilizado ya o contener caracteres incompletos.
+          <h1 class="state-title">Activando acceso…</h1>
+          <p class="state-description">
+            Verificando tu invitación y preparando la sesión.
           </p>
-          <p class="help-action-warning">
-            <strong>¿Ya activaste este enlace antes?</strong> Tu cuenta ya está activa: <strong>no pulses «Volver a solicitar»</strong> (eso anularía tu sesión y tu token actuales). Entra directamente al portal o utiliza tu token de recuperación.
-          </p>
-          <div class="help-links-row">
-            <a routerLink="/" class="help-inline-link">Ir al portal de acceso</a>
-            <a routerLink="/guia-acceso" class="help-inline-link">Ver guía de inicio de sesión →</a>
-          </div>
         </div>
+      }
 
-        @if (requestSuccess()) {
-          <div class="request-success-box" role="status">
-            <span class="request-success-icon">✓</span>
-            <div class="request-success-content">
-              <strong>Solicitud registrada</strong>
-              <p>Se ha notificado al administrador para emitir y enviarte un nuevo enlace de invitación.</p>
+      @if (state() === 'exito') {
+        <div class="state-container success-state">
+          <div class="status-icon-circle success-circle" aria-hidden="true">
+            <app-icon name="check" [size]="28" [strokeWidth]="2.5" />
+          </div>
+
+          <h1 class="state-title">Sesión activada</h1>
+          <p class="state-description">
+            Hola <strong>{{ userDisplayName() }}</strong>, tu cuenta ya está vinculada a este navegador.
+          </p>
+
+          <section class="recovery-section">
+            <div class="recovery-header">
+              <span class="recovery-label">Código de recuperación</span>
+              <span class="badge-vital">Guardar</span>
             </div>
-          </div>
-        } @else if (requestingNew()) {
-          <div class="request-form-card">
-            <label for="request-email-input" class="request-form-label">
-              Introduce tu correo corporativo para volver a solicitar la invitación:
-            </label>
-            <p class="request-reset-note">
-              Aviso: volver a solicitar anulará cualquier sesión o token anterior que tuvieras activo.
-              <a routerLink="/guia-acceso" class="help-inline-link">
-                ¿Ya tenías sesión? Lee esta guía antes de volver a solicitar →
-              </a>
-            </p>
-            <div class="request-input-row">
-              <input
-                id="request-email-input"
-                type="email"
-                class="request-email-input"
-                placeholder="tu.email@empresa.com"
-                [ngModel]="requestEmail()"
-                (ngModelChange)="requestEmail.set($event)"
-                (keyup.enter)="submitRequestNewInvitation()"
-              />
-              <button
-                type="button"
-                class="btn-primary"
-                [disabled]="requestLoading() || !requestEmail().trim()"
-                (click)="submitRequestNewInvitation()"
-              >
-                {{ requestLoading() ? 'Enviando…' : 'Enviar' }}
-              </button>
+
+            <div class="recovery-code-box">
+              <code class="recovery-code">{{ recoveryCode() }}</code>
+            </div>
+
+            <div class="recovery-actions">
               <button
                 type="button"
                 class="btn-action"
-                (click)="cancelRequestNewInvitation()"
+                (click)="copyRecoveryCode()"
+                [class.copied]="copied()"
               >
-                Cancelar
+                <app-icon [name]="copied() ? 'check' : 'copy'" [size]="16" />
+                <span>{{ copied() ? 'Copiado' : 'Copiar código' }}</span>
+              </button>
+
+              <button
+                type="button"
+                class="btn-action"
+                (click)="downloadRecoveryCode()"
+              >
+                <app-icon name="download" [size]="16" />
+                <span>Descargar (.txt)</span>
               </button>
             </div>
-          </div>
-        } @else {
-          <div class="error-actions">
-            <button type="button" class="btn-action" (click)="retry()">
-              Reintentar
-            </button>
-            <button type="button" class="btn-primary" (click)="startRequestNewInvitation()">
-              Volver a solicitar
-            </button>
-          </div>
-        }
-      </div>
-    }
+          </section>
 
+          <div class="warning-banner" role="alert">
+            <div class="warning-icon" aria-hidden="true">
+              <app-icon name="alert" [size]="20" />
+            </div>
+            <div class="warning-content">
+              <h2 class="warning-title">Guarda este código</h2>
+              <p class="warning-text">
+                Lo necesitarás para entrar desde otro navegador o si borras las cookies de este equipo.
+              </p>
+              <a routerLink="/guia-acceso" class="warning-guide-link">
+                <span>Cómo funciona la sesión</span>
+                <app-icon name="arrow-right" [size]="13" />
+              </a>
+            </div>
+          </div>
+
+          <div class="confirmation-section">
+            <label class="confirm-checkbox">
+              <input
+                type="checkbox"
+                [checked]="codeConfirmed()"
+                (change)="toggleConfirmed()"
+              />
+              <span>He guardado mi código de recuperación.</span>
+            </label>
+
+            <button
+              type="button"
+              class="btn-primary continue-btn"
+              [disabled]="!codeConfirmed()"
+              (click)="continueToApp()"
+            >
+              <span>Entrar</span>
+              <app-icon name="arrow-right" [size]="16" />
+            </button>
+          </div>
+        </div>
+      }
+
+      @if (state() === 'error') {
+        <div class="state-container error-state" role="alert">
+          <div class="status-icon-circle error-circle" aria-hidden="true">
+            <app-icon name="x" [size]="28" [strokeWidth]="2.5" />
+          </div>
+
+          <h1 class="state-title">No se pudo activar la invitación</h1>
+          <p class="state-description">{{ errorMessage() }}</p>
+
+          <div class="info-help-box">
+            <p>
+              Los enlaces de invitación son de un solo uso y pueden haber caducado o ya haberse activado.
+            </p>
+            <p class="help-action-warning">
+              Si ya la activaste antes, entra directamente al portal o usa tu token de recuperación en lugar de volver a solicitarla.
+            </p>
+            <div class="help-links-row">
+              <a routerLink="/" class="help-inline-link">Ir al portal</a>
+              <a routerLink="/guia-acceso" class="help-inline-link">
+                <span>Ver guía de acceso</span>
+                <app-icon name="arrow-right" [size]="13" />
+              </a>
+            </div>
+          </div>
+
+          @if (requestSuccess()) {
+            <div class="request-success-box" role="status">
+              <span class="request-success-icon" aria-hidden="true">
+                <app-icon name="check" [size]="16" [strokeWidth]="2.5" />
+              </span>
+              <div class="request-success-content">
+                <strong>Solicitud registrada</strong>
+                <p>El administrador ha recibido tu petición para enviarte una nueva invitación.</p>
+              </div>
+            </div>
+          } @else if (requestingNew()) {
+            <div class="request-form-card">
+              <label for="request-email-input" class="request-form-label">
+                Correo corporativo:
+              </label>
+              <p class="request-reset-note">
+                Volver a solicitar anulará cualquier sesión o token anterior.
+                <a routerLink="/guia-acceso" class="help-inline-link">
+                  Ver guía
+                </a>
+              </p>
+              <div class="request-input-row">
+                <input
+                  id="request-email-input"
+                  type="email"
+                  class="request-email-input"
+                  placeholder="tu.email@empresa.com"
+                  [ngModel]="requestEmail()"
+                  (ngModelChange)="requestEmail.set($event)"
+                  (keyup.enter)="submitRequestNewInvitation()"
+                />
+                <button
+                  type="button"
+                  class="btn-primary"
+                  [disabled]="requestLoading() || !requestEmail().trim()"
+                  (click)="submitRequestNewInvitation()"
+                >
+                  {{ requestLoading() ? 'Enviando…' : 'Enviar' }}
+                </button>
+                <button
+                  type="button"
+                  class="btn-action"
+                  (click)="cancelRequestNewInvitation()"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          } @else {
+            <div class="error-actions">
+              <button type="button" class="btn-action" (click)="retry()">
+                Reintentar
+              </button>
+              <button type="button" class="btn-primary" (click)="startRequestNewInvitation()">
+                Volver a solicitar
+              </button>
+            </div>
+          }
+        </div>
+      }
     </div>
   </main>
 

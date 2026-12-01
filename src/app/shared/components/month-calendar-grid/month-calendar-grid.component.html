@@ -1,0 +1,74 @@
+<div
+  class="calendar-grid"
+  [class.mode-overview]="mode() === 'overview'"
+  [class.mode-picker]="mode() === 'picker'"
+  [class.is-compact]="compact()"
+  [class.is-non-interactive]="!interactive()"
+>
+  @for (dayName of weekDays; track dayName.full) {
+    <div class="weekday-header">
+      <span class="weekday-full">{{ dayName.full }}</span>
+      <span class="weekday-short">{{ dayName.short }}</span>
+    </div>
+  }
+
+  @for (cell of cells(); track cell.dateKey ?? 'empty-' + $index) {
+    @if (cell.date) {
+      @if (useButtons() && isCellActionable()(cell)) {
+        <button
+          type="button"
+          class="calendar-cell"
+          [class.is-today]="cell.isToday"
+          [class.is-weekend]="cell.isWeekend"
+          [class.is-holiday]="cell.isHoliday"
+          [class.is-past]="mode() === 'picker' && cell.isPast"
+          [ngClass]="extraClasses(cell)"
+          (click)="onCellClick(cell, $event)"
+          (mousedown)="onCellMouseDown(cell, $event)"
+          (mouseenter)="onCellMouseEnter(cell)"
+          [attr.title]="cellTitle(cell)"
+          [attr.aria-label]="cellAriaLabel(cell)"
+          [attr.aria-pressed]="cellPressed(cell)"
+        >
+          <div class="cell-top">
+            <span class="day-number">{{ cell.dayNumber }}</span>
+            @if (cell.isToday) {
+              <span class="today-tag">Hoy</span>
+            }
+          </div>
+
+          @if (dayTemplate(); as tpl) {
+            <ng-container *ngTemplateOutlet="tpl; context: { $implicit: cell }" />
+          }
+        </button>
+      } @else {
+        <div
+          class="calendar-cell"
+          [class.is-today]="cell.isToday"
+          [class.is-weekend]="cell.isWeekend"
+          [class.is-holiday]="cell.isHoliday"
+          [class.is-past]="mode() === 'picker' && cell.isPast"
+          [ngClass]="extraClasses(cell)"
+          (click)="onCellClick(cell, $event)"
+          (mousedown)="onCellMouseDown(cell, $event)"
+          (mouseenter)="onCellMouseEnter(cell)"
+          [attr.title]="cellTitle(cell)"
+          [attr.aria-label]="cellAriaLabel(cell)"
+        >
+          <div class="cell-top">
+            <span class="day-number">{{ cell.dayNumber }}</span>
+            @if (cell.isToday) {
+              <span class="today-tag">Hoy</span>
+            }
+          </div>
+
+          @if (dayTemplate(); as tpl) {
+            <ng-container *ngTemplateOutlet="tpl; context: { $implicit: cell }" />
+          }
+        </div>
+      }
+    } @else {
+      <div class="calendar-cell is-empty" aria-hidden="true"></div>
+    }
+  }
+</div>

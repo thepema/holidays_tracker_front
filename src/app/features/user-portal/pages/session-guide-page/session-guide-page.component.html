@@ -1,5 +1,4 @@
 <div class="guide-page-shell">
-  <!-- Barra superior -->
   <header class="guide-topbar">
     <div class="topbar-inner">
       <div class="topbar-brand">
@@ -9,163 +8,147 @@
       </div>
 
       <a routerLink="/" class="btn-back-portal">
-        <span aria-hidden="true">←</span>
+        <app-icon name="arrow-left" [size]="15" />
         <span>Volver al portal</span>
       </a>
     </div>
   </header>
 
   <main class="guide-main">
-    <!-- Hero / Resumen ejecutivo -->
     <section class="guide-hero" aria-label="Resumen del sistema de acceso">
-      <p class="eyebrow">Guía de inicio de sesión y acceso sin contraseñas</p>
-      <h1 class="hero-title">Cómo funciona tu sesión en Holidays Tracker (y por qué no debes resetearla)</h1>
+      <p class="eyebrow">ACCESO SIN CONTRASEÑAS</p>
+      <h1 class="hero-title">Cómo funciona tu sesión en Holidays Tracker</h1>
       <p class="hero-subtitle">
-        Holidays Tracker no utiliza usuario y contraseña tradicional. Tu acceso funciona mediante una
-        <strong>sesión permanente guardada en tu navegador</strong> combinada con tu
-        <strong>token de recuperación personal</strong>. Entender estos 3 puntos evitará que bloquees tu cuenta por error.
+        Tu acceso no usa contraseña: se guarda mediante una <strong>sesión persistente en el navegador</strong> y un <strong>token personal de recuperación</strong>.
       </p>
     </section>
 
-    <!-- Sección 1: Los 3 pilares del acceso -->
-    <section class="guide-section" aria-label="Los 3 pilares del acceso">
+    <section class="guide-section" aria-label="Cómo funciona">
       <div class="section-header">
-        <p class="eyebrow">Paso a paso</p>
-        <h2>El funcionamiento normal de tu acceso en 3 pilares</h2>
+        <p class="eyebrow">FUNCIONAMIENTO</p>
+        <h2>Lo esencial en 3 pasos</h2>
       </div>
 
       <div class="pillars-grid">
         <article class="pillar-card">
           <div class="pillar-header">
             <span class="step-badge">1</span>
-            <span class="pillar-tag">Solo la primera vez</span>
+            <span class="pillar-tag">Primera vez</span>
           </div>
-          <h3>Activación única por invitación</h3>
+          <h3>Activación por invitación</h3>
           <p>
-            El administrador te envía un enlace único de invitación por correo. Al abrirlo, tu navegador queda vinculado automáticamente a tu cuenta y ves en pantalla tu
-            <strong>código o token de recuperación personal</strong>, que puedes copiar o descargar en un archivo <code>.txt</code>.
+            Abre el enlace de invitación que recibes por correo. Tu navegador quedará vinculado y verás tu <strong>token de recuperación</strong> (puedes copiarlo o descargarlo en <code>.txt</code>).
           </p>
           <p class="pillar-note">
-            El enlace de invitación del correo es de <strong>un solo uso</strong>: una vez activado, ya no hace falta volver a abrirlo.
+            El enlace del correo es de un solo uso; una vez activado no hace falta volver a abrirlo.
           </p>
         </article>
 
         <article class="pillar-card">
           <div class="pillar-header">
             <span class="step-badge">2</span>
-            <span class="pillar-tag">Uso diario</span>
+            <span class="pillar-tag">Día a día</span>
           </div>
-          <h3>Uso diario automático (la sesión no caduca)</h3>
+          <h3>Entrada directa</h3>
           <p>
-            Mientras entres desde el navegador habitual donde activaste la invitación, la aplicación te reconoce automáticamente gracias a una cookie segura que <strong>no caduca por tiempo</strong>.
+            Desde tu navegador habitual entrarás directamente a tu calendario sin iniciar sesión de nuevo.
           </p>
           <p class="pillar-note">
-            <strong>No tienes que iniciar sesión cada día</strong> ni volver a pedir acceso: basta con abrir la web principal y verás directamente tu calendario de vacaciones.
+            La cookie de sesión no caduca mientras no la borres.
           </p>
         </article>
 
         <article class="pillar-card pillar-highlight">
           <div class="pillar-header">
             <span class="step-badge">3</span>
-            <span class="pillar-tag">Otro PC o navegador</span>
+            <span class="pillar-tag">Otro dispositivo</span>
           </div>
-          <h3>Cambio de navegador, otro PC o borrado de cookies</h3>
+          <h3>Recuperar con token</h3>
           <p>
-            Si entras desde otro ordenador, desde el móvil, en otro navegador o tras limpiar las cookies, abre la pestaña
-            <strong>«Recuperar con token»</strong> en la pantalla de acceso y pega tu código guardado.
+            Si cambias de navegador, de equipo o borras las cookies, entra en <strong>Recuperar con token</strong> y pega tu código guardado.
           </p>
           <p class="pillar-note">
-            Entrarás <strong>al instante</strong> sin molestar ni esperar al administrador. Además, <strong>el mismo token sigue siendo válido</strong> para futuras ocasiones.
+            El acceso es inmediato y el mismo token sigue siendo válido para otras veces.
           </p>
         </article>
       </div>
     </section>
 
-    <!-- Sección 2: Advertencia crítica -->
-    <section class="critical-warning-card" role="alert" aria-label="Advertencia sobre Solicitar sesión">
-      <div class="warning-icon-badge" aria-hidden="true">!</div>
+    <section class="critical-warning-card" role="alert" aria-label="Aviso sobre Solicitar sesión">
+      <div class="warning-icon-badge" aria-hidden="true">
+        <app-icon name="alert" [size]="20" />
+      </div>
       <div class="warning-body">
-        <p class="warning-eyebrow">Advertencia crítica · Causa principal de bloqueos</p>
-        <h2>¿Por qué «Solicitar sesión» o «Volver a solicitar» bloquea tu cuenta?</h2>
+        <p class="warning-eyebrow">IMPORTANTE</p>
+        <h2>Cuándo evitar «Solicitar sesión»</h2>
         <p>
-          Muchas personas pulsan <strong>«Solicitar sesión»</strong> pensando que es un inicio de sesión normal por correo.
-          <strong>No lo es: es un reseteo completo de seguridad.</strong>
+          <strong>Solicitar sesión</strong> no es un inicio de sesión normal: <strong>resetea tu acceso</strong>.
         </p>
         <ul class="warning-list">
-          <li>
-            En el momento en que confirmas el código numérico de 6 dígitos que llega a tu correo (o pides una nueva invitación desde un enlace antiguo), el sistema
-            <strong>anula inmediatamente cualquier sesión activa en tus navegadores</strong>.
-          </li>
-          <li>
-            También <strong>revoca e invalida tu token de recuperación anterior</strong>, pasando tu cuenta al estado <em>«solicitado»</em>.
-          </li>
-          <li>
-            Mientras tu cuenta esté en estado <em>«solicitado»</em>, <strong>no podrás entrar ni siquiera usando tu antiguo token</strong> hasta que un administrador revise manualmente tu petición y te envíe un nuevo enlace de invitación.
-          </li>
+          <li>Al confirmar el código de 6 dígitos se cierran tus sesiones activas.</li>
+          <li>Tu token de recuperación anterior deja de funcionar.</li>
+          <li>Tendrás que esperar a que un administrador te envíe una nueva invitación.</li>
         </ul>
       </div>
     </section>
 
-    <!-- Sección 3: Guía rápida de decisión -->
-    <section class="guide-section" aria-label="Qué opción usar según tu caso">
+    <section class="guide-section" aria-label="Qué opción usar">
       <div class="section-header">
-        <p class="eyebrow">Guía rápida de decisión</p>
-        <h2>¿Qué debo hacer según mi caso?</h2>
+        <p class="eyebrow">REFERENCIA RÁPIDA</p>
+        <h2>¿Qué hacer en cada caso?</h2>
       </div>
 
       <div class="decision-grid">
         <article class="decision-card case-safe">
           <div class="decision-meta">
-            <span class="case-badge safe">Caso A · Navegador habitual</span>
-            <h3>Entro desde mi navegador y ordenador de siempre</h3>
+            <span class="case-badge safe">Navegador habitual</span>
+            <h3>Entro desde mi equipo de siempre</h3>
           </div>
           <p class="decision-answer">
-            <strong>Solo abre la página principal.</strong> Tu sesión carga automáticamente. Si ves la pantalla de acceso, comprueba primero que no estés en una ventana de incógnito ni en un navegador distinto al habitual.
+            Abre la página principal. Si te pide acceso, comprueba que no estás en modo incógnito ni en otro navegador.
           </p>
         </article>
 
         <article class="decision-card case-token">
           <div class="decision-meta">
-            <span class="case-badge token">Caso B · Cambio de equipo o cookies</span>
-            <h3>Entro desde otro navegador, otro PC, móvil, incógnito o borré cookies</h3>
+            <span class="case-badge token">Otro equipo o cookies borradas</span>
+            <h3>No reconoce mi sesión</h3>
           </div>
           <p class="decision-answer">
-            Ve a la pestaña <strong>«Recuperar con token»</strong> en la portada y pega el código del archivo <code>.txt</code> que descargaste al activar tu invitación. Tendrás acceso inmediato sin bloquear ni resetear tu cuenta.
+            Usa <strong>Recuperar con token</strong> con el código del archivo <code>.txt</code> que descargaste al activar tu cuenta.
           </p>
         </article>
 
         <article class="decision-card case-link">
           <div class="decision-meta">
-            <span class="case-badge link">Caso C · Enlace antiguo del correo</span>
-            <h3>El enlace de invitación del correo da error al abrirlo</h3>
+            <span class="case-badge link">Enlace antiguo</span>
+            <h3>El enlace del correo da error</h3>
           </div>
           <p class="decision-answer">
-            Si ya lo habías abierto alguna vez en ese navegador, <strong>tu cuenta ya estaba activada</strong> (el enlace es de un solo uso). Entra directamente al portal principal o usa tu token de recuperación.
-            <strong>No pulses «Volver a solicitar»</strong> salvo que realmente nunca hayas llegado a activarlo.
+            Si ya lo abriste antes, tu cuenta ya está activa. Entra al portal principal o usa tu token; no hace falta volver a solicitarlo.
           </p>
         </article>
 
         <article class="decision-card case-reset">
           <div class="decision-meta">
-            <span class="case-badge reset">Caso D · Último recurso</span>
-            <h3>Perdí mi sesión en todos mis dispositivos Y ADEMÁS perdí mi token</h3>
+            <span class="case-badge reset">Sin sesión ni token</span>
+            <h3>Perdí tanto la sesión como el token</h3>
           </div>
           <p class="decision-answer">
-            Únicamente en esta situación utiliza <strong>«Solicitar sesión»</strong> con tu correo corporativo y confirma el código de 6 dígitos. Ten presente que deberás esperar a que un administrador te envíe una nueva invitación por email.
+            Solo en este caso usa <strong>Solicitar sesión</strong> con tu correo corporativo y espera la nueva invitación del administrador.
           </p>
         </article>
       </div>
     </section>
 
-    <!-- Acción final -->
     <div class="guide-cta-bar">
       <div class="cta-copy">
-        <strong>¿Listo para acceder a tus vacaciones?</strong>
-        <span>Recuerda probar primero en tu navegador habitual o con tu token de recuperación antes de solicitar una sesión nueva.</span>
+        <strong>Volver al acceso</strong>
+        <span>Prueba primero en tu navegador habitual o con tu token antes de solicitar una sesión nueva.</span>
       </div>
       <a routerLink="/" class="btn-primary-portal">
-        <span>Ir al portal de usuario</span>
-        <span aria-hidden="true">→</span>
+        <span>Ir al portal</span>
+        <app-icon name="arrow-right" [size]="16" />
       </a>
     </div>
   </main>
@@ -173,7 +156,10 @@
   <footer class="guide-simple-footer">
     <div class="guide-simple-footer-inner">
       <span class="footer-brand-copy">holidays tracker · Portal de Usuario</span>
-      <a routerLink="/" class="footer-back-link">Volver al acceso y mis vacaciones →</a>
+      <a routerLink="/" class="footer-back-link">
+        <span>Volver al portal</span>
+        <app-icon name="arrow-right" [size]="14" />
+      </a>
     </div>
   </footer>
 </div>

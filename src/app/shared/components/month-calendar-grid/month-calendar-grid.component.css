@@ -1,0 +1,325 @@
+:host {
+  display: block;
+}
+
+/* ========================================================================== */
+/* Rejilla base compartida (7 columnas L-D)                                   */
+/* ========================================================================== */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.calendar-grid.mode-picker {
+  user-select: none;
+}
+
+.weekday-header {
+  padding: 8px 4px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.calendar-grid.mode-picker .weekday-header {
+  padding: 4px 2px;
+  letter-spacing: 0.05em;
+}
+
+.weekday-short {
+  display: none;
+}
+
+/* ========================================================================== */
+/* Celda de día base                                                          */
+/* ========================================================================== */
+.calendar-cell {
+  min-height: 86px;
+  padding: 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--bg-input);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  text-align: left;
+  cursor: default;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.calendar-cell.is-empty {
+  background: transparent;
+  border-color: transparent;
+  cursor: default;
+  pointer-events: none;
+}
+
+.calendar-cell.is-weekend {
+  background: var(--bg-surface-subtle);
+}
+
+.calendar-cell.is-holiday {
+  background: var(--status-warning-bg);
+  border-color: var(--status-warning-border);
+}
+
+.calendar-cell.is-holiday.is-weekend {
+  background: var(--status-warning-bg);
+}
+
+.calendar-cell.is-today {
+  border: 1.5px solid var(--accent-primary);
+}
+
+.cell-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+}
+
+.day-number {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.today-tag {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-primary);
+  color: var(--text-on-accent);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* ========================================================================== */
+/* Modo Overview (Admin)                                                      */
+/* ========================================================================== */
+.calendar-grid.mode-overview .calendar-cell.has-vacations,
+.calendar-grid.mode-overview .calendar-cell.is-holiday {
+  cursor: pointer;
+}
+
+.calendar-grid.mode-overview .calendar-cell.has-vacations:hover,
+.calendar-grid.mode-overview .calendar-cell.is-holiday:hover {
+  border-color: var(--accent-light);
+  transform: translateY(-1px);
+}
+
+.calendar-grid.mode-overview .calendar-cell.is-today {
+  background: var(--accent-subtle);
+}
+
+.calendar-grid.mode-overview .calendar-cell.is-today .day-number {
+  color: var(--accent-primary);
+  font-weight: 800;
+}
+
+.calendar-grid.mode-overview .calendar-cell.is-selected {
+  border: 2px solid var(--accent-primary);
+  background: var(--bg-input-focus);
+  box-shadow: none;
+}
+
+/* ========================================================================== */
+/* Modo Picker (Portal de usuario)                                            */
+/* ========================================================================== */
+.calendar-grid.mode-picker .calendar-cell {
+  min-height: 70px;
+  padding: 7px 8px;
+  user-select: none;
+  overflow: hidden;
+  transition:
+    border-color 0.12s ease,
+    background 0.12s ease,
+    transform 0.12s ease;
+}
+
+.calendar-grid.mode-picker .cell-top {
+  gap: 3px;
+}
+
+.calendar-grid.mode-picker .day-number {
+  font-size: 13.5px;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+
+.calendar-grid.mode-picker .today-tag {
+  padding: 1px 5px;
+}
+
+.calendar-grid.mode-picker .calendar-cell.is-interactive {
+  cursor: pointer;
+}
+
+.calendar-grid.mode-picker
+  .calendar-cell.is-interactive:not(.is-selected):not(.is-editing-target):not(
+    .is-editing-origin
+  ):not(.is-drag-preview):hover {
+  border-color: var(--accent-light);
+  background: var(--bg-surface-subtle);
+  transform: translateY(-1px);
+}
+
+.calendar-grid.mode-picker .calendar-cell.is-weekend {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.calendar-grid.mode-picker .calendar-cell.is-holiday {
+  cursor: not-allowed;
+}
+
+.calendar-grid.mode-picker .calendar-cell.is-holiday.is-past {
+  opacity: 0.6;
+}
+
+.calendar-grid.mode-picker .calendar-cell.is-past {
+  opacity: 0.45;
+  background: var(--bg-surface-subtle);
+  cursor: not-allowed;
+}
+
+.calendar-grid.mode-picker .calendar-cell.is-requested {
+  background: var(--status-success-bg);
+  border-color: var(--status-success-border);
+  cursor: not-allowed;
+}
+
+.calendar-grid.mode-picker .calendar-cell.is-selected {
+  background: var(--accent-primary);
+  border-color: var(--accent-darker);
+  color: var(--text-on-accent);
+}
+
+.calendar-grid.mode-picker .calendar-cell.is-selected.is-interactive:hover {
+  background: var(--accent-dark);
+  border-color: var(--accent-darkest);
+  color: var(--text-on-accent);
+  transform: translateY(-1px);
+}
+
+.calendar-grid.mode-picker .calendar-cell.is-drag-preview {
+  background: var(--accent-soft);
+  border: 2px dashed var(--accent-primary);
+}
+
+.calendar-grid.mode-picker .calendar-cell.is-editing-origin {
+  background: var(--status-warning-bg);
+  border: 2px solid var(--status-warning);
+}
+
+.calendar-grid.mode-picker .calendar-cell.is-editing-target {
+  background: var(--accent-primary);
+  border: 2px solid var(--accent-darkest);
+  color: var(--text-on-accent);
+}
+
+.calendar-grid.mode-picker .calendar-cell.is-selected .day-number,
+.calendar-grid.mode-picker .calendar-cell.is-selected.is-interactive:hover .day-number,
+.calendar-grid.mode-picker .calendar-cell.is-editing-target .day-number {
+  color: var(--text-on-accent);
+}
+
+.calendar-grid.mode-picker .calendar-cell.is-selected .today-tag {
+  background: #ffffff;
+  color: var(--accent-primary);
+}
+
+/* Modo compacto (vista de 2 meses simultáneos) */
+.calendar-grid.is-compact {
+  gap: 5px;
+}
+
+.calendar-grid.is-compact .calendar-cell {
+  min-height: 64px;
+  padding: 6px 6px;
+  border-radius: 9px;
+}
+
+.calendar-grid.is-compact .day-number {
+  font-size: 13px;
+}
+
+.calendar-grid.is-compact .today-tag {
+  font-size: 8.5px;
+  padding: 1px 4px;
+}
+
+/* ========================================================================== */
+/* Adaptación Responsiva                                                      */
+/* ========================================================================== */
+@media (max-width: 720px) {
+  .weekday-full {
+    display: none;
+  }
+
+  .weekday-short {
+    display: inline;
+  }
+
+  .weekday-header {
+    padding: 6px 2px;
+    font-size: 11px;
+  }
+
+  .calendar-grid.mode-overview {
+    gap: 4px;
+  }
+
+  .calendar-grid.mode-overview .calendar-cell {
+    min-height: 62px;
+    padding: 5px 4px;
+    border-radius: 8px;
+  }
+
+  .calendar-grid.mode-overview .today-tag {
+    display: none;
+  }
+
+  .calendar-grid.mode-overview .calendar-cell.is-today .day-number {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent-primary);
+    color: var(--text-on-accent);
+    font-size: 10px;
+  }
+
+  .calendar-grid.mode-overview .day-number {
+    font-size: 11px;
+  }
+
+  .calendar-grid.mode-picker .calendar-cell {
+    min-height: 56px;
+    padding: 4px;
+  }
+}
+
+@media (max-width: 390px) {
+  .calendar-grid.mode-overview {
+    gap: 3px;
+  }
+
+  .calendar-grid.mode-overview .calendar-cell {
+    min-height: 56px;
+    padding: 4px 3px;
+  }
+}

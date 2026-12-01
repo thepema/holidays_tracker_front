@@ -11,6 +11,7 @@ import { RouterLink } from '@angular/router';
 import { ApiService, SessionActivationResponse } from '../../../../core/services/api.service';
 import { UserSessionService } from '../../../../core/services/user-session.service';
 import { asRecord, extractErrorMessage } from '../../../../core/utils/http-helpers';
+import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { UserSessionFooterComponent } from '../../components/user-session-footer/user-session-footer.component';
 
 export type LandingMode = 'solicitar' | 'recuperar';
@@ -20,7 +21,7 @@ const DEFAULT_RESEND_COOLDOWN_SECONDS = 60;
 @Component({
   selector: 'app-landing-page',
   standalone: true,
-  imports: [FormsModule, RouterLink, UserSessionFooterComponent],
+  imports: [FormsModule, RouterLink, AppIconComponent, UserSessionFooterComponent],
   templateUrl: './landing-page.component.html',
   styleUrl: './landing-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

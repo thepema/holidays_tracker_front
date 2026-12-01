@@ -39,7 +39,8 @@
         aria-label="Crear nuevo usuario"
         title="Crear nuevo usuario"
       >
-        ＋ Nuevo
+        <app-icon name="plus" [size]="14" />
+        <span>Nuevo</span>
       </button>
     </div>
   </header>
@@ -153,21 +154,24 @@
           title="Opciones"
           (click)="toggleMenu($event, user)"
         >
-          ···
+          <app-icon name="more" [size]="16" />
         </button>
       </article>
     } @empty {
       <div class="empty-state">
-        <span class="empty-icon">✦</span>
+        <span class="empty-icon" aria-hidden="true">
+          <app-icon name="users" [size]="24" />
+        </span>
         @if (users().length === 0) {
-          <strong>Aún no hay usuarios registrados</strong>
-          <p>Da de alta al primer usuario para comenzar la planificación.</p>
+          <strong>No hay usuarios registrados</strong>
+          <p>Crea el primer usuario para empezar.</p>
           <button class="btn-outline" type="button" (click)="createClick.emit()">
-            ＋ Crear primer usuario
+            <app-icon name="plus" [size]="14" />
+            <span>Crear usuario</span>
           </button>
         } @else {
-          <strong>Sin resultados para el filtro actual</strong>
-          <p>Prueba con otro término de búsqueda o cambia el equipo seleccionado.</p>
+          <strong>Sin resultados</strong>
+          <p>Prueba con otro filtro o búsqueda.</p>
         }
       </div>
     }
@@ -184,14 +188,17 @@
 >
   @if (menuUser(); as user) {
     <button type="button" role="menuitem" (click)="onEditUser(user)">
-      ✎ Editar perfil y equipos
+      <app-icon name="edit" [size]="14" />
+      <span>Editar perfil y equipos</span>
     </button>
     <button type="button" role="menuitem" (click)="onAddVacations(user)">
-      📅 Gestionar vacaciones
+      <app-icon name="calendar" [size]="14" />
+      <span>Gestionar vacaciones</span>
     </button>
     @if (!hasActiveSession(user)) {
       <button type="button" role="menuitem" (click)="onResendInvite(user)">
-        ↗ Enviar invitación
+        <app-icon name="send" [size]="14" />
+        <span>Enviar invitación</span>
       </button>
     }
     <hr class="menu-divider" />
@@ -201,7 +208,8 @@
       class="danger-item"
       (click)="onCloseSession(user)"
     >
-      ✕ Cerrar sesión
+      <app-icon name="log-out" [size]="14" />
+      <span>Cerrar sesión</span>
     </button>
   }
 </div>

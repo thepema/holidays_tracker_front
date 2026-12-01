@@ -16,6 +16,7 @@ import {
 import { AdminStateService } from '../../../../core/services/admin-state.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { AlertBannerComponent } from '../../../../shared/components/alert-banner/alert-banner.component';
+import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { ModalShellComponent } from '../../../../shared/components/modal-shell/modal-shell.component';
 import {
   AdminHeaderComponent,
@@ -48,6 +49,7 @@ type ActiveModal =
   imports: [
     AdminHeaderComponent,
     AlertBannerComponent,
+    AppIconComponent,
     ModalShellComponent,
     VacationCalendarComponent,
     TeamPanelComponent,

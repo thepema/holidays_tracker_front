@@ -18,6 +18,7 @@ import {
   getUserInitials,
 } from '../../../../core/models/user.model';
 import { UserColorPalette, getUserColor } from '../../../../core/models/vacation.model';
+import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { ModalShellComponent } from '../../../../shared/components/modal-shell/modal-shell.component';
 
 type OfficeEditorTab = 'details' | 'holidays';
@@ -25,7 +26,7 @@ type OfficeEditorTab = 'details' | 'holidays';
 @Component({
   selector: 'app-offices-modal',
   standalone: true,
-  imports: [FormsModule, ModalShellComponent],
+  imports: [FormsModule, AppIconComponent, ModalShellComponent],
   templateUrl: './offices-modal.component.html',
   styleUrl: './offices-modal.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

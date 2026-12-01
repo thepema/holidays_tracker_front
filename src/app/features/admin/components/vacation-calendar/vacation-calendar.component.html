@@ -30,7 +30,7 @@
           aria-label="Mes anterior"
           title="Mes anterior"
         >
-          ‹
+          <app-icon name="chevron-left" [size]="16" />
         </button>
         <span class="month-label">{{ monthTitle() }}</span>
         <button
@@ -40,7 +40,7 @@
           aria-label="Mes siguiente"
           title="Mes siguiente"
         >
-          ›
+          <app-icon name="chevron-right" [size]="16" />
         </button>
         <button type="button" class="btn-today" (click)="goToToday()">Hoy</button>
       </div>
@@ -48,99 +48,56 @@
   </header>
 
   <div class="calendar-wrapper" [class.is-loading]="loading()">
-    <div class="calendar-grid">
-      @for (dayName of weekDays; track dayName.full) {
-        <div class="weekday-header">
-          <span class="weekday-full">{{ dayName.full }}</span>
-          <span class="weekday-short">{{ dayName.short }}</span>
-        </div>
-      }
-
-      @for (cell of calendarCells(); track $index) {
-        @if (cell.date) {
-          @if (cell.vacationCount > 0 || cell.isHoliday) {
-            <button
-              type="button"
-              class="calendar-cell"
-              [class.has-vacations]="cell.vacationCount > 0"
-              [class.is-holiday]="cell.isHoliday"
-              [class.is-today]="cell.isToday"
-              [class.is-weekend]="cell.isWeekend"
-              [class.is-selected]="selectedDateKey() === cell.dateKey"
-              (click)="selectDay(cell)"
-              [attr.aria-label]="
-                'Día ' +
-                cell.dayNumber +
-                (cell.isHoliday ? ', festivo: ' + holidayTooltip(cell.holidays) : '') +
-                (cell.vacationCount > 0
-                  ? ', ' + cell.vacationCount + ' de vacaciones: ' + cell.userNames.join(', ')
-                  : '')
-              "
-              [attr.aria-pressed]="selectedDateKey() === cell.dateKey"
-            >
-              <div class="cell-top">
-                <span class="day-number">{{ cell.dayNumber }}</span>
-                @if (cell.isToday) {
-                  <span class="today-tag">Hoy</span>
-                }
-              </div>
-
-              @if (cell.isHoliday) {
-                <div class="cell-holidays">
-                  <span class="holiday-tag" [attr.title]="holidayTooltip(cell.holidays)">
-                    ★ {{ cell.holidays[0].nombre }}{{ cell.holidays.length > 1 ? ' +' + (cell.holidays.length - 1) : '' }}
-                  </span>
-                </div>
-              }
-
-              @if (cell.vacationCount > 0) {
-                <div class="cell-bubbles">
-                  @for (user of cell.users.slice(0, 3); track user.usuarioId) {
-                    <span
-                      class="user-bubble"
-                      [style.background-color]="user.color.bg"
-                      [style.color]="user.color.text"
-                      [style.border-color]="user.color.border"
-                      [attr.title]="user.fullName + (user.cargo ? ' · ' + user.cargo : '')"
-                    >
-                      {{ user.initials }}
-                    </span>
-                  }
-                  @if (cell.users.length > 3) {
-                    <span
-                      class="user-bubble more-bubble"
-                      [attr.title]="
-                        '+' +
-                        (cell.users.length - 3) +
-                        ' restantes: ' +
-                        cell.userNames.slice(3).join(', ')
-                      "
-                    >
-                      +{{ cell.users.length - 3 }}
-                    </span>
-                  }
-                </div>
-              }
-            </button>
-          } @else {
-            <div
-              class="calendar-cell"
-              [class.is-today]="cell.isToday"
-              [class.is-weekend]="cell.isWeekend"
-            >
-              <div class="cell-top">
-                <span class="day-number">{{ cell.dayNumber }}</span>
-                @if (cell.isToday) {
-                  <span class="today-tag">Hoy</span>
-                }
-              </div>
-            </div>
-          }
-        } @else {
-          <div class="calendar-cell is-empty" aria-hidden="true"></div>
+    <app-month-calendar-grid
+      [cells]="calendarCells()"
+      mode="overview"
+      [useButtons]="true"
+      [isCellActionable]="isCellActionable"
+      [getCellClasses]="getCellClasses"
+      [getCellAriaLabel]="getCellAriaLabel"
+      [isCellPressed]="isCellPressed"
+      (dayClick)="onDayClick($event)"
+    >
+      <ng-template #dayCell let-cell>
+        @if (cell.isHoliday) {
+          <div class="cell-holidays">
+            <span class="holiday-tag" [attr.title]="holidayTooltip(cell.holidays)">
+              <app-icon name="star" [size]="10" />
+              {{ cell.holidays[0].nombre }}{{ cell.holidays.length > 1 ? ' +' + (cell.holidays.length - 1) : '' }}
+            </span>
+          </div>
         }
-      }
-    </div>
+
+        @if (cell.vacationCount > 0) {
+          <div class="cell-bubbles">
+            @for (user of cell.users.slice(0, 3); track user.usuarioId) {
+              <span
+                class="user-bubble"
+                [style.background-color]="user.color.bg"
+                [style.color]="user.color.text"
+                [style.border-color]="user.color.border"
+                [attr.title]="user.fullName + (user.cargo ? ' · ' + user.cargo : '')"
+              >
+                {{ user.initials }}
+              </span>
+            }
+            @if (cell.users.length > 3) {
+              <span
+                class="user-bubble more-bubble"
+                [attr.title]="
+                  '+' +
+                  (cell.users.length - 3) +
+                  ' restantes: ' +
+                  cell.userNames.slice(3).join(', ')
+                "
+              >
+                +{{ cell.users.length - 3 }}
+              </span>
+            }
+          </div>
+        }
+      </ng-template>
+    </app-month-calendar-grid>
   </div>
 
   @if (selectedCell(); as activeCell) {
@@ -173,17 +130,18 @@
           aria-label="Cerrar detalle del día"
           title="Cerrar detalle"
         >
-          ✕
+          <app-icon name="x" [size]="14" />
         </button>
       </header>
 
       @if (activeCell.isHoliday) {
         <div class="detail-holidays-box">
-          <span class="detail-holidays-label">Días festivos de oficina en esta fecha:</span>
+          <span class="detail-holidays-label">Festivos de oficina:</span>
           <div class="detail-holidays-chips">
             @for (h of activeCell.holidays; track h.id + '-' + h.oficinaId) {
               <span class="detail-holiday-chip">
-                ★ <strong>{{ h.nombre }}</strong>
+                <app-icon name="star" [size]="11" />
+                <strong>{{ h.nombre }}</strong>
                 @if (h.oficinaNombre) {
                   <span class="detail-holiday-office">· {{ h.oficinaNombre }}</span>
                 }
@@ -229,7 +187,11 @@
                   (click)="onDeleteUserVacation(user, activeCell.dateKey)"
                   title="Eliminar este día de vacaciones"
                 >
-                  {{ deletingVacationId() === user.vacacionId ? 'Eliminando…' : '✕' }}
+                  @if (deletingVacationId() === user.vacacionId) {
+                    Eliminando…
+                  } @else {
+                    <app-icon name="x" [size]="13" />
+                  }
                 </button>
               </div>
               }

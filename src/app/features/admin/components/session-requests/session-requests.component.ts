@@ -5,12 +5,13 @@ import {
   getUserInitials,
   getVacationTypeLabel,
 } from '../../../../core/models/user.model';
+import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { StatCardComponent } from '../../../../shared/components/stat-card/stat-card.component';
 
 @Component({
   selector: 'app-session-requests',
   standalone: true,
-  imports: [StatCardComponent],
+  imports: [AppIconComponent, StatCardComponent],
   templateUrl: './session-requests.component.html',
   styleUrl: './session-requests.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

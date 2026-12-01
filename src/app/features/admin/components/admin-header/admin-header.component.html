@@ -42,7 +42,9 @@
         (click)="refreshData.emit()"
         title="Sincronizar datos"
       >
-        <span class="refresh-icon" [class.spinning]="loading()">↻</span>
+        <span class="refresh-icon" [class.spinning]="loading()">
+          <app-icon name="refresh" [size]="15" />
+        </span>
         <span class="refresh-text">Actualizar</span>
       </button>
 

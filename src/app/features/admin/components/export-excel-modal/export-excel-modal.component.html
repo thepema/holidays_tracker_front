@@ -60,18 +60,17 @@
     </div>
 
     <div class="export-summary">
-      <span class="summary-icon" aria-hidden="true">📊</span>
+      <span class="summary-icon" aria-hidden="true">
+        <app-icon name="file-spreadsheet" [size]="18" />
+      </span>
       <p>
+        Se generará un <code>.xlsx</code> de
         @if (selectedTeamName(); as teamName) {
-          Se consultarán las vacaciones del equipo <strong>{{ teamName }}</strong> para
+          <strong>{{ teamName }}</strong>
         } @else {
-          Se consultarán las vacaciones de <strong>todos los equipos</strong> para
+          <strong>todos los equipos</strong>
         }
-        <strong>{{ selectedPeriodLabel() }}</strong> y se generará un archivo
-        <code>.xlsx</code> con las columnas <strong>Código</strong>,
-        <strong>Nombre y apellidos</strong>, <strong>Total de horas</strong>
-        (9 h de lunes a jueves y 7 h los viernes) y <strong>Total de días</strong>
-        para los usuarios con vacaciones registradas en ese mes.
+        para <strong>{{ selectedPeriodLabel() }}</strong> con código, nombre, horas (9 h L–J / 7 h V) y días totales.
       </p>
     </div>
 
@@ -85,7 +84,10 @@
         Cancelar
       </button>
       <button type="submit" class="btn-primary" [disabled]="exporting()">
-        {{ exporting() ? 'Generando…' : '⬇ Descargar Excel' }}
+        @if (!exporting()) {
+          <app-icon name="download" [size]="15" />
+        }
+        <span>{{ exporting() ? 'Generando…' : 'Descargar Excel' }}</span>
       </button>
     </div>
   </form>

@@ -5,10 +5,11 @@
   (closeModal)="cancel.emit()"
 >
   <div class="confirm-body">
-    <div class="confirm-icon" aria-hidden="true">↗</div>
+    <div class="confirm-icon" aria-hidden="true">
+      <app-icon name="mail" [size]="24" />
+    </div>
     <p class="confirm-text">
-      Se enviará un correo de invitación a todos los usuarios registrados que todavía no tengan una
-      sesión autorizada activa.
+      Se enviará una invitación por correo a todos los usuarios que aún no tienen sesión activa.
     </p>
     <div class="confirm-actions">
       <button type="button" class="btn-secondary" (click)="cancel.emit()">Ahora no</button>

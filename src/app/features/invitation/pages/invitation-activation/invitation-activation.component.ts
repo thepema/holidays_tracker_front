@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ApiService, SessionActivationResponse } from '../../../../core/services/api.service';
 import { UserSessionProfile, UserSessionService } from '../../../../core/services/user-session.service';
 import { extractErrorMessage } from '../../../../core/utils/http-helpers';
+import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { UserSessionFooterComponent } from '../../../user-portal/components/user-session-footer/user-session-footer.component';
 
 type ActivationState = 'cargando' | 'exito' | 'error';
@@ -11,7 +12,7 @@ type ActivationState = 'cargando' | 'exito' | 'error';
 @Component({
   selector: 'app-invitation-activation',
   standalone: true,
-  imports: [FormsModule, RouterLink, UserSessionFooterComponent],
+  imports: [FormsModule, RouterLink, AppIconComponent, UserSessionFooterComponent],
   templateUrl: './invitation-activation.component.html',
   styleUrls: ['./invitation-activation.component.css'],
 })

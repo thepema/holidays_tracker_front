@@ -5,7 +5,7 @@
         label="Reseteo de sesión solicitado"
         [value]="requestedUsers().length"
         note="estado solicitado"
-        icon="↻"
+        icon="refresh"
         accent="amber"
       />
     </div>
@@ -14,18 +14,17 @@
         label="Pendientes de activación"
         [value]="pendingUsers().length"
         note="invitación en proceso"
-        icon="↗"
+        icon="send"
         accent="indigo"
       />
     </div>
   </div>
 
-  <!-- SECCIÓN 1: USUARIOS CON RESETEO DE SESIÓN SOLICITADO -->
   <section class="requests-panel">
     <header class="panel-header">
       <div>
         <p class="eyebrow">RESETEO DE ACCESO</p>
-        <h2>Usuarios con reseteo de sesión solicitado</h2>
+        <h2>Solicitudes de reseteo</h2>
       </div>
 
       @if (requestedUsers().length > 0) {
@@ -34,7 +33,8 @@
           class="btn-send-all"
           (click)="sendAllRequestedClick.emit()"
         >
-          <span>↻ Enviar invitación a todos los solicitados ({{ requestedUsers().length }})</span>
+          <app-icon name="send" [size]="14" />
+          <span>Enviar invitación a todos ({{ requestedUsers().length }})</span>
         </button>
       }
     </header>
@@ -67,30 +67,29 @@
               title="Enviar invitación individual a este usuario"
             >
               <span>Enviar invitación</span>
-              <span aria-hidden="true">↗</span>
+              <app-icon name="send" [size]="13" />
             </button>
           </article>
         }
       </div>
     } @else {
       <div class="empty-requests">
-        <div class="empty-badge">✓</div>
-        <strong>No hay solicitudes de reseteo de sesión</strong>
-        <p>
-          Cuando un usuario solicite un nuevo acceso o se revoque su sesión, aparecerá en esta lista para emitirle una nueva invitación.
-        </p>
+        <div class="empty-badge" aria-hidden="true">
+          <app-icon name="check" [size]="18" />
+        </div>
+        <strong>Sin solicitudes de reseteo</strong>
+        <p>Las peticiones de nuevo acceso aparecerán aquí.</p>
       </div>
     }
   </section>
 
-  <!-- SECCIÓN 2: USUARIOS CON INVITACIÓN EN PROCESO -->
   <section class="requests-panel">
     <header class="panel-header">
       <div>
         <p class="eyebrow">INVITACIONES EN CURSO</p>
-        <h2>Usuarios con invitación pendiente de activar</h2>
+        <h2>Pendientes de activar</h2>
         <p class="subtitle">
-          Usuarios a los que ya se les ha enviado invitación (estado «proceso») y aún no han completado la activación con su código.
+          Invitaciones enviadas que aún no se han activado.
         </p>
       </div>
 
@@ -99,7 +98,8 @@
         class="btn-bulk-invite"
         (click)="bulkInviteClick.emit()"
       >
-        <span>↗ Invitar usuarios sin sesión activa</span>
+        <app-icon name="send" [size]="14" />
+        <span>Invitar sin sesión activa</span>
       </button>
     </header>
 
@@ -131,18 +131,18 @@
               title="Reenviar invitación individual a este usuario"
             >
               <span>Reenviar invitación</span>
-              <span aria-hidden="true">↗</span>
+              <app-icon name="send" [size]="13" />
             </button>
           </article>
         }
       </div>
     } @else {
       <div class="empty-requests">
-        <div class="empty-badge">✓</div>
-        <strong>No hay invitaciones en proceso</strong>
-        <p>
-          Ningún usuario tiene una invitación pendiente de completar en este momento.
-        </p>
+        <div class="empty-badge" aria-hidden="true">
+          <app-icon name="check" [size]="18" />
+        </div>
+        <strong>Sin invitaciones pendientes</strong>
+        <p>Todas las invitaciones enviadas ya han sido activadas.</p>
       </div>
     }
   </section>

@@ -17,12 +17,13 @@ import {
   VACATION_TYPE_OPTIONS,
   createEmptyUserForm,
 } from '../../../../core/models/user.model';
+import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 import { ModalShellComponent } from '../../../../shared/components/modal-shell/modal-shell.component';
 
 @Component({
   selector: 'app-user-form-modal',
   standalone: true,
-  imports: [FormsModule, ModalShellComponent],
+  imports: [FormsModule, AppIconComponent, ModalShellComponent],
   templateUrl: './user-form-modal.component.html',
   styleUrl: './user-form-modal.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

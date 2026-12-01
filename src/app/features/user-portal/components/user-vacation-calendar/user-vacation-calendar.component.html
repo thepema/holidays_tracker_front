@@ -1,0 +1,258 @@
+<section
+  class="carousel-showcase"
+  [class.mode-single]="visibleMonthsCount() === 1"
+  [class.mode-double]="visibleMonthsCount() === 2"
+  aria-label="Calendario de vacaciones"
+>
+  <header class="carousel-open-header">
+    <div class="carousel-copy">
+      <p class="eyebrow">VACACIONES</p>
+      <h2>Calendario</h2>
+    </div>
+
+    <div class="carousel-shortcuts-toolbar" role="toolbar" aria-label="Controles del calendario">
+      <button
+        type="button"
+        class="btn-shortcut"
+        [class.is-current]="activeCarouselIndex() === 0"
+        (click)="goToCurrentMonth()"
+        title="Ir al mes actual (Inicio)"
+      >
+        <span class="shortcut-dot"></span>
+        <span>Mes actual</span>
+      </button>
+
+      @if (firstSelectedMonthIndex() !== null) {
+        <button
+          type="button"
+          class="btn-shortcut highlight"
+          (click)="goToFirstSelectedMonth()"
+          title="Ir al mes con días seleccionados"
+        >
+          <span>Ver selección ({{ pendingSelectedCount() }})</span>
+        </button>
+      }
+
+      <div class="view-mode-switch" role="group" aria-label="Meses visibles">
+        <button
+          type="button"
+          class="btn-view-mode"
+          [class.active]="visibleMonthsCount() === 1"
+          (click)="toggleVisibleMonthsCount(1)"
+        >
+          1 mes
+        </button>
+        @if (carouselMonths().length > 1) {
+          <button
+            type="button"
+            class="btn-view-mode hide-mobile"
+            [class.active]="visibleMonthsCount() === 2"
+            (click)="toggleVisibleMonthsCount(2)"
+          >
+            2 meses
+          </button>
+        }
+      </div>
+
+      <div class="month-step-controls">
+        <button
+          type="button"
+          class="btn-month-step"
+          [disabled]="!canGoPrevMonth()"
+          (click)="prevCarouselMonth()"
+          aria-label="Mes anterior"
+          title="Mes anterior"
+        >
+          <app-icon name="chevron-left" [size]="14" />
+          <span class="step-label">
+            {{ prevMonthSheet()?.shortTitle || 'Anterior' }}
+          </span>
+        </button>
+
+        <span class="carousel-position-chip">
+          {{ activeCarouselIndex() + 1 }}
+          @if (visibleMonthsCount() === 2 && visibleCarouselMonths().length === 2) {
+            –{{ activeCarouselIndex() + 2 }}
+          }
+          / {{ carouselMonths().length }}
+        </span>
+
+        <button
+          type="button"
+          class="btn-month-step"
+          [disabled]="!canGoNextMonth()"
+          (click)="nextCarouselMonth()"
+          aria-label="Mes siguiente"
+          title="Mes siguiente"
+        >
+          <span class="step-label">
+            {{ nextMonthSheet()?.shortTitle || 'Siguiente' }}
+          </span>
+          <app-icon name="chevron-right" [size]="14" />
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="month-shortcuts-row">
+    <nav class="month-pills-bar" aria-label="Meses disponibles">
+      @for (sheet of carouselMonths(); track sheet.key) {
+        <button
+          type="button"
+          class="month-pill"
+          [class.active]="isSlideActive(sheet.index)"
+          (click)="goToCarouselMonth(sheet.index)"
+        >
+          <span class="pill-index">{{ sheet.index + 1 }}</span>
+          <span class="pill-name">{{ sheet.shortTitle }}</span>
+          @if (sheet.requestedCount > 0) {
+            <span class="pill-badge requested" title="Días ya pedidos">
+              {{ sheet.requestedCount }}
+            </span>
+          }
+          @if (sheet.selectedCount > 0) {
+            <span class="pill-badge selected" title="Días seleccionados">
+              +{{ sheet.selectedCount }}
+            </span>
+          }
+        </button>
+      }
+    </nav>
+
+    <div class="status-slot" aria-live="polite">
+      @if (isDragging() && dragPreviewDatesSet().size > 0) {
+        <div class="drag-status-inline" role="status">
+          <span class="drag-pulse"></span>
+          <span>
+            Seleccionando:
+            <strong>{{ dragPreviewDatesSet().size }}</strong>
+            {{ dragPreviewDatesSet().size === 1 ? 'día hábil' : 'días hábiles' }}
+          </span>
+        </div>
+      }
+    </div>
+  </div>
+
+  <app-carousel-swiper
+    [items]="carouselMonths()"
+    [(activeIndex)]="activeCarouselIndex"
+    [visibleCount]="visibleMonthsCount()"
+    [keyboardDisabled]="keyboardDisabled()"
+    prevAriaLabel="Ir al mes anterior"
+    nextAriaLabel="Ir al mes siguiente"
+    dotsAriaLabel="Indicadores de mes"
+    [getDotHighlighted]="isMonthDotHighlighted"
+  >
+    <ng-template #swiperSlide let-sheet let-isActive="isActive">
+      <header class="month-screen-header">
+        <div class="month-screen-title-group">
+          <span class="screen-step-badge">Mes {{ sheet.index + 1 }}</span>
+          <h3 class="month-screen-title">{{ sheet.title }}</h3>
+        </div>
+
+        <div class="month-screen-counters">
+          <span class="sheet-chip available" title="Días laborables libres">
+            {{ sheet.availableWeekdaysCount }}
+            <span class="chip-label-full">hábiles libres</span>
+            <span class="chip-label-compact">libres</span>
+          </span>
+          @if (sheet.requestedCount > 0) {
+            <span class="sheet-chip requested">
+              {{ sheet.requestedCount }}
+              {{ sheet.requestedCount === 1 ? 'pedido' : 'pedidos' }}
+            </span>
+          }
+          @if (sheet.selectedCount > 0) {
+            <span class="sheet-chip selected">
+              +{{ sheet.selectedCount }}
+              <span class="chip-label-full">en selección</span>
+              <span class="chip-label-compact">selec.</span>
+            </span>
+            <button
+              type="button"
+              class="btn-clear-month"
+              (click)="clearMonthSelection(sheet.key, $event)"
+              title="Quitar selección de este mes"
+            >
+              Limpiar
+            </button>
+          }
+        </div>
+      </header>
+
+      <app-month-calendar-grid
+        [cells]="sheet.cells"
+        mode="picker"
+        [compact]="visibleMonthsCount() === 2"
+        [interactive]="isActive"
+        [getCellClasses]="getCellClasses"
+        [getCellTitle]="getCellTitle"
+        [getCellAriaLabel]="getCellAriaLabel"
+        (dayMouseDown)="onGridDayMouseDown($event)"
+        (dayMouseEnter)="onDayMouseEnter($event)"
+      >
+        <ng-template #dayCell let-cell>
+          <div class="cell-status">
+            @if (cell.isEditingOrigin) {
+              <span class="status-pill editing-origin" title="Modificando este día">
+                <app-icon name="edit" [size]="10" [strokeWidth]="2.3" />
+                <span class="pill-label">Editando</span>
+              </span>
+            } @else if (cell.isEditingTarget) {
+              <span class="status-pill editing-target" title="Nueva fecha">
+                <app-icon name="check" [size]="10" [strokeWidth]="2.5" />
+                <span class="pill-label">Nueva</span>
+              </span>
+            } @else if (cell.isRequested) {
+              <span class="status-pill requested" title="Vacaciones ya pedidas">
+                <app-icon name="check" [size]="10" [strokeWidth]="2.5" />
+                <span class="pill-label">Pedido</span>
+              </span>
+            } @else if (cell.isDragPreview) {
+              <span class="status-pill preview" title="En selección">
+                <app-icon name="plus" [size]="10" [strokeWidth]="2.5" />
+                <span class="pill-label">Bloque</span>
+              </span>
+            } @else if (cell.isSelected) {
+              <span class="status-pill selected" title="Pulsa de nuevo para quitar">
+                <span class="selected-label-default">
+                  <app-icon name="check" [size]="10" [strokeWidth]="2.5" />
+                  <span class="pill-label">Elegido</span>
+                </span>
+                <span class="selected-label-hover">
+                  <app-icon name="x" [size]="10" [strokeWidth]="2.5" />
+                  <span class="pill-label">Quitar</span>
+                </span>
+              </span>
+            } @else if (cell.isHoliday) {
+              <span class="status-pill holiday" [attr.title]="'Festivo: ' + (cell.holidayName || 'Festivo')">
+                <app-icon name="star" [size]="10" [strokeWidth]="2.2" />
+                <span class="pill-label">{{ cell.holidayName || 'Festivo' }}</span>
+              </span>
+            } @else if (cell.isWeekend) {
+              <span class="weekend-label">
+                <span class="weekend-full">Fin de sem.</span>
+                <span class="weekend-short">F.S.</span>
+              </span>
+            }
+          </div>
+        </ng-template>
+      </app-month-calendar-grid>
+    </ng-template>
+
+    <div class="legend-items" swiperFooterRight>
+      <span class="legend-item">
+        <span class="legend-swatch requested"></span>
+        <span>Ya pedido</span>
+      </span>
+      <span class="legend-item">
+        <span class="legend-swatch selected"></span>
+        <span>Seleccionado</span>
+      </span>
+      <span class="legend-item">
+        <span class="legend-swatch holiday"></span>
+        <span>Festivo</span>
+      </span>
+    </div>
+  </app-carousel-swiper>
+</section>

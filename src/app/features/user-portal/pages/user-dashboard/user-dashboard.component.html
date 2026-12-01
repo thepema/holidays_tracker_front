@@ -1,5 +1,4 @@
 <div class="user-portal-shell">
-  <!-- Barra superior de usuario -->
   <header class="user-topbar">
     <div class="topbar-inner">
       <div class="topbar-brand">
@@ -27,7 +26,7 @@
           type="button"
           class="btn-mcp-topbar"
           (click)="openMcpModal()"
-          title="Obtener API Key y registrar el servidor MCP en tu agente de IA"
+          title="Conexión MCP y API Key"
         >
           <span>Agente IA · MCP</span>
         </button>
@@ -37,16 +36,17 @@
           class="btn-refresh"
           [disabled]="state.loading()"
           (click)="handleRefresh()"
-          title="Sincronizar días de vacaciones"
+          title="Actualizar vacaciones"
         >
-          <span class="refresh-icon" [class.spinning]="state.loading()">↻</span>
+          <span class="refresh-icon" [class.spinning]="state.loading()">
+            <app-icon name="refresh" [size]="15" />
+          </span>
           <span class="refresh-text">Actualizar</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Capa flotante para notificaciones (evita saltos de layout en la página) -->
   <div class="floating-alerts-layer">
     <app-alert-banner
       [notice]="notifications.notice()"
@@ -57,377 +57,10 @@
   </div>
 
   <main class="user-main">
-    <!-- ===================================================================== -->
-    <!-- SECCIÓN SUPERIOR ABIERTA: PANTALLAS DEL CALENDARIO DE VACACIONES       -->
-    <!-- ===================================================================== -->
-    <section class="carousel-showcase" aria-label="Calendario de vacaciones">
-      <!-- Cabecera abierta y barra de atajos rápidos -->
-      <header class="carousel-open-header">
-        <div class="carousel-copy">
-          <p class="eyebrow">SELECCIÓN DE VACACIONES</p>
-          <h2>Calendario de vacaciones</h2>
-        </div>
+    <app-user-vacation-calendar [keyboardDisabled]="mcpModalOpen()" />
 
-        <div class="carousel-shortcuts-toolbar" role="toolbar" aria-label="Atajos del calendario">
-          <!-- Atajo: volver al mes actual -->
-          <button
-            type="button"
-            class="btn-shortcut"
-            [class.is-current]="activeCarouselIndex() === 0"
-            (click)="goToCurrentMonth()"
-            title="Ir al mes actual (Inicio)"
-          >
-            <span class="shortcut-dot"></span>
-            <span>Mes actual</span>
-          </button>
-
-          <!-- Atajo: saltar al mes con días en selección -->
-          @if (firstSelectedMonthIndex() !== null) {
-            <button
-              type="button"
-              class="btn-shortcut highlight"
-              (click)="goToFirstSelectedMonth()"
-              title="Saltar al mes donde tienes días seleccionados"
-            >
-              <span>Ver selección ({{ pendingSelectedList().length }})</span>
-            </button>
-          }
-
-          <!-- Selector de pantallas simultáneas (1 o 2 meses) -->
-          <div class="view-mode-switch" role="group" aria-label="Meses visibles">
-            <button
-              type="button"
-              class="btn-view-mode"
-              [class.active]="visibleMonthsCount() === 1"
-              (click)="toggleVisibleMonthsCount(1)"
-            >
-              1 mes
-            </button>
-            @if (carouselMonths().length > 1) {
-              <button
-                type="button"
-                class="btn-view-mode hide-mobile"
-                [class.active]="visibleMonthsCount() === 2"
-                (click)="toggleVisibleMonthsCount(2)"
-              >
-                2 meses
-              </button>
-            }
-          </div>
-
-          <!-- Atajos de cambio de mes anterior / siguiente -->
-          <div class="month-step-controls">
-            <button
-              type="button"
-              class="btn-month-step"
-              [disabled]="!canGoPrevMonth()"
-              (click)="prevCarouselMonth()"
-              aria-label="Mes anterior"
-              title="Mes anterior (Flecha izquierda ←)"
-            >
-              <span class="step-arrow">‹</span>
-              <span class="step-label">
-                {{ prevMonthSheet()?.shortTitle || 'Anterior' }}
-              </span>
-            </button>
-
-            <span class="carousel-position-chip">
-              {{ activeCarouselIndex() + 1 }}
-              @if (visibleMonthsCount() === 2 && visibleCarouselMonths().length === 2) {
-                –{{ activeCarouselIndex() + 2 }}
-              }
-              / {{ carouselMonths().length }}
-            </span>
-
-            <button
-              type="button"
-              class="btn-month-step"
-              [disabled]="!canGoNextMonth()"
-              (click)="nextCarouselMonth()"
-              aria-label="Mes siguiente"
-              title="Mes siguiente (Flecha derecha →)"
-            >
-              <span class="step-label">
-                {{ nextMonthSheet()?.shortTitle || 'Siguiente' }}
-              </span>
-              <span class="step-arrow">›</span>
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <!-- Barra de atajos directos por mes + estado en vivo de altura fija (sin saltos) -->
-      <div class="month-shortcuts-row">
-        <nav class="month-pills-bar" aria-label="Atajos directos por mes">
-          @for (sheet of carouselMonths(); track sheet.key) {
-            <button
-              type="button"
-              class="month-pill"
-              [class.active]="isSlideActive(sheet.index)"
-              (click)="goToCarouselMonth(sheet.index)"
-            >
-              <span class="pill-index">{{ sheet.index + 1 }}</span>
-              <span class="pill-name">{{ sheet.shortTitle }}</span>
-              @if (sheet.requestedCount > 0) {
-                <span class="pill-badge requested" title="Días ya pedidos en este mes">
-                  {{ sheet.requestedCount }}
-                </span>
-              }
-              @if (sheet.selectedCount > 0) {
-                <span class="pill-badge selected" title="Días seleccionados por enviar">
-                  +{{ sheet.selectedCount }}
-                </span>
-              }
-            </button>
-          }
-        </nav>
-
-        <!-- Slot de altura fija para estado de arrastre o sugerencia de teclado -->
-        <div class="status-slot" aria-live="polite">
-          @if (isDragging() && dragPreviewDatesSet().size > 0) {
-            <div class="drag-status-inline" role="status">
-              <span class="drag-pulse"></span>
-              <span>
-                Arrastrando bloque:
-                <strong>{{ dragPreviewDatesSet().size }}</strong>
-                {{ dragPreviewDatesSet().size === 1 ? 'día hábil' : 'días hábiles' }}
-              </span>
-            </div>
-          }
-        </div>
-      </div>
-
-      <!-- ESCENARIO DE PANTALLAS DE MESES -->
-      <div
-        class="carousel-stage"
-        [class.mode-single]="visibleMonthsCount() === 1"
-        [class.mode-double]="visibleMonthsCount() === 2"
-      >
-        <!-- Flecha lateral izquierda (rediseñada circular y fuera de los días) -->
-        <button
-          type="button"
-          class="stage-side-arrow left"
-          [disabled]="!canGoPrevMonth()"
-          (click)="prevCarouselMonth()"
-          aria-label="Ir al mes anterior"
-          [title]="prevMonthSheet() ? 'Ir a ' + prevMonthSheet()!.title : 'Mes anterior'"
-        >
-          <span class="arrow-glyph">‹</span>
-        </button>
-
-        <!-- Pista deslizante de pantallas -->
-        <div class="carousel-track-window">
-          <div
-            class="carousel-track"
-            [style.--active-index]="activeCarouselIndex()"
-            [style.--visible-count]="visibleMonthsCount()"
-          >
-            @for (sheet of carouselMonths(); track sheet.key) {
-              <article
-                class="month-screen"
-                [class.is-active]="isSlideActive(sheet.index)"
-                [class.is-prev-peek]="isSlidePrevPeek(sheet.index)"
-                [class.is-next-peek]="isSlideNextPeek(sheet.index)"
-                [class.is-far]="
-                  !isSlideActive(sheet.index) &&
-                  !isSlidePrevPeek(sheet.index) &&
-                  !isSlideNextPeek(sheet.index)
-                "
-                (click)="onScreenCardClick(sheet, $event)"
-              >
-                <header class="month-screen-header">
-                  <div class="month-screen-title-group">
-                    <span class="screen-step-badge">Mes {{ sheet.index + 1 }}</span>
-                    <h3 class="month-screen-title">{{ sheet.title }}</h3>
-                  </div>
-
-                  <div class="month-screen-counters">
-                    <span class="sheet-chip available" title="Días laborables libres en este mes">
-                      {{ sheet.availableWeekdaysCount }}
-                      <span class="chip-label-full">hábiles libres</span>
-                      <span class="chip-label-compact">libres</span>
-                    </span>
-                    @if (sheet.requestedCount > 0) {
-                      <span class="sheet-chip requested">
-                        {{ sheet.requestedCount }}
-                        {{ sheet.requestedCount === 1 ? 'pedido' : 'pedidos' }}
-                      </span>
-                    }
-                    @if (sheet.selectedCount > 0) {
-                      <span class="sheet-chip selected">
-                        +{{ sheet.selectedCount }}
-                        <span class="chip-label-full">en selección</span>
-                        <span class="chip-label-compact">selec.</span>
-                      </span>
-                      <button
-                        type="button"
-                        class="btn-clear-month"
-                        (click)="clearMonthSelection(sheet.key, $event)"
-                        title="Quitar selección de este mes"
-                      >
-                        Limpiar
-                      </button>
-                    }
-                  </div>
-                </header>
-
-                <div class="calendar-grid">
-                  @for (dayName of weekDays; track dayName.full) {
-                    <div class="weekday-header">
-                      <span class="weekday-full">{{ dayName.full }}</span>
-                      <span class="weekday-short">{{ dayName.short }}</span>
-                    </div>
-                  }
-
-                  @for (cell of sheet.cells; track $index) {
-                    @if (cell.date && cell.dateKey) {
-                      <div
-                        class="calendar-cell"
-                        [class.is-today]="cell.isToday"
-                        [class.is-past]="cell.isPast"
-                        [class.is-weekend]="cell.isWeekend"
-                        [class.is-holiday]="cell.isHoliday"
-                        [class.is-requested]="cell.isRequested"
-                        [class.is-selected]="cell.isSelected"
-                        [class.is-drag-preview]="cell.isDragPreview"
-                        [class.is-editing-origin]="cell.isEditingOrigin"
-                        [class.is-editing-target]="cell.isEditingTarget"
-                        [class.is-interactive]="cell.canInteract && isSlideActive(sheet.index)"
-                        (mousedown)="onDayMouseDown(cell, sheet.index, $event)"
-                        (mouseenter)="onDayMouseEnter(cell)"
-                        [attr.title]="cell.isHoliday ? 'Festivo: ' + (cell.holidayName || 'Día festivo') : null"
-                        [attr.aria-label]="
-                          'Día ' +
-                          cell.dayNumber +
-                          (cell.isHoliday
-                            ? ' (Día festivo: ' + (cell.holidayName || 'Festivo') + ', no seleccionable)'
-                            : cell.isRequested
-                              ? ' (Vacaciones ya pedidas)'
-                              : cell.isSelected
-                                ? ' (Seleccionado, pulsa de nuevo para quitar)'
-                                : '')
-                        "
-                      >
-                        <div class="cell-top">
-                          <span class="day-number">{{ cell.dayNumber }}</span>
-                          @if (cell.isToday) {
-                            <span class="today-tag">Hoy</span>
-                          }
-                        </div>
-
-                        <div class="cell-status">
-                          @if (cell.isEditingOrigin) {
-                            <span class="status-pill editing-origin" title="Modificando este día">
-                              <span class="status-icon">●</span>
-                              <span class="pill-label">Editando</span>
-                            </span>
-                          } @else if (cell.isEditingTarget) {
-                            <span class="status-pill editing-target" title="Nueva fecha elegida">
-                              <span class="status-icon">✓</span>
-                              <span class="pill-label">Nueva</span>
-                            </span>
-                          } @else if (cell.isRequested) {
-                            <span class="status-pill requested" title="Vacaciones ya solicitadas y aprobadas">
-                              <span class="status-icon">✓</span>
-                              <span class="pill-label">Pedido</span>
-                            </span>
-                          } @else if (cell.isDragPreview) {
-                            <span class="status-pill preview" title="Día en bloque de selección">
-                              <span class="status-icon">+</span>
-                              <span class="pill-label">Bloque</span>
-                            </span>
-                          } @else if (cell.isSelected) {
-                            <span class="status-pill selected" title="Seleccionado (clic de nuevo para quitar)">
-                              <span class="selected-label-default">
-                                <span class="status-icon">✓</span>
-                                <span class="pill-label">Elegido</span>
-                              </span>
-                              <span class="selected-label-hover">
-                                <span class="status-icon">✕</span>
-                                <span class="pill-label">Quitar</span>
-                              </span>
-                            </span>
-                          } @else if (cell.isHoliday) {
-                            <span class="status-pill holiday" [attr.title]="'Día festivo: ' + (cell.holidayName || 'Festivo')">
-                              <span class="status-icon">★</span>
-                              <span class="pill-label">{{ cell.holidayName || 'Festivo' }}</span>
-                            </span>
-                          } @else if (cell.isWeekend) {
-                            <span class="weekend-label">
-                              <span class="weekend-full">Fin de sem.</span>
-                              <span class="weekend-short">F.S.</span>
-                            </span>
-                          }
-                        </div>
-                      </div>
-                    } @else {
-                      <div class="calendar-cell is-empty" aria-hidden="true"></div>
-                    }
-                  }
-                </div>
-
-                @if (!isSlideActive(sheet.index)) {
-                  <div class="peek-overlay" aria-hidden="true">
-                    <span class="peek-cta">Ir a {{ sheet.title }}</span>
-                  </div>
-                }
-              </article>
-            }
-          </div>
-        </div>
-
-        <!-- Flecha lateral derecha (rediseñada circular y fuera de los días) -->
-        <button
-          type="button"
-          class="stage-side-arrow right"
-          [disabled]="!canGoNextMonth()"
-          (click)="nextCarouselMonth()"
-          aria-label="Ir al mes siguiente"
-          [title]="nextMonthSheet() ? 'Ir a ' + nextMonthSheet()!.title : 'Mes siguiente'"
-        >
-          <span class="arrow-glyph">›</span>
-        </button>
-      </div>
-
-      <!-- Pie del calendario: indicadores de mes + leyenda -->
-      <footer class="carousel-footer-bar">
-        <div class="carousel-dots" role="tablist" aria-label="Indicadores de mes">
-          @for (sheet of carouselMonths(); track sheet.key) {
-            <button
-              type="button"
-              class="carousel-dot"
-              [class.active]="isSlideActive(sheet.index)"
-              [class.has-selection]="sheet.selectedCount > 0"
-              (click)="goToCarouselMonth(sheet.index)"
-              [attr.aria-label]="'Ir a ' + sheet.title"
-              [title]="sheet.title"
-            ></button>
-          }
-        </div>
-
-        <div class="legend-items">
-          <span class="legend-item">
-            <span class="legend-swatch requested"></span>
-            <span>Día ya pedido (no duplicable)</span>
-          </span>
-          <span class="legend-item">
-            <span class="legend-swatch selected"></span>
-            <span>Seleccionado (clic de nuevo para quitar)</span>
-          </span>
-          <span class="legend-item">
-            <span class="legend-swatch holiday"></span>
-            <span>Día festivo (no seleccionable)</span>
-          </span>
-        </div>
-      </footer>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- SECCIÓN INFERIOR: BLOQUES DE NUEVA SOLICITUD E HISTORIAL Y GESTIÓN     -->
-    <!-- ===================================================================== -->
-    <section class="bottom-management-grid" aria-label="Bloques de nueva solicitud e historial y gestión">
-      <!-- BLOQUE 1: NUEVA SOLICITUD (DÍAS SELECCIONADOS PARA ENVIAR AL SERVIDOR) -->
-      <section class="management-card pending-card" aria-label="Días seleccionados para solicitar">
+    <section class="bottom-management-grid" aria-label="Nueva solicitud e historial">
+      <section class="management-card pending-card" aria-label="Días seleccionados">
         <header class="side-card-header">
           <div>
             <p class="eyebrow">NUEVA SOLICITUD</p>
@@ -446,14 +79,14 @@
         </header>
 
         <p class="side-card-subtitle">
-          Revisa los días marcados en el calendario antes de confirmar tu solicitud.
+          Días marcados pendientes de confirmar.
         </p>
 
         @if (pendingSelectedList().length === 0) {
           <div class="empty-box">
-            <p class="empty-title">Ningún día seleccionado todavía</p>
+            <p class="empty-title">Ningún día seleccionado</p>
             <p class="empty-hint">
-              Haz clic en días sueltos del calendario o mantén pulsado medio segundo y arrastra hacia delante para añadir un rango sin fines de semana.
+              Pulsa un día del calendario para marcarlo, o mantén pulsado y arrastra para seleccionar un rango.
             </p>
           </div>
         } @else {
@@ -471,9 +104,9 @@
                     [disabled]="state.savingVacations()"
                     (click)="state.removePendingDate(item.dateKey)"
                     [attr.aria-label]="'Quitar ' + item.formattedDate"
-                    title="Quitar de la selección"
+                    title="Quitar"
                   >
-                    ✕
+                    <app-icon name="x" [size]="13" />
                   </button>
                 </div>
               </li>
@@ -489,34 +122,32 @@
             <span>
               {{
                 state.savingVacations()
-                  ? 'Guardando vacaciones…'
-                  : 'Enviar y guardar ' +
+                  ? 'Guardando…'
+                  : 'Guardar ' +
                     pendingSelectedList().length +
                     (pendingSelectedList().length === 1 ? ' día' : ' días')
               }}
             </span>
             @if (!state.savingVacations()) {
-              <span aria-hidden="true">→</span>
+              <app-icon name="arrow-right" [size]="16" />
             }
           </button>
         }
       </section>
 
-      <!-- BLOQUE 2: HISTORIAL Y GESTIÓN (LISTA DE DÍAS DE VACACIONES YA PEDIDOS) -->
-      <section class="management-card requested-card" aria-label="Lista de días de vacaciones pedidos">
+      <section class="management-card requested-card" aria-label="Vacaciones pedidas">
         <header class="side-card-header">
           <div>
-            <p class="eyebrow">HISTORIAL Y GESTIÓN</p>
-            <h3>Mis días de vacaciones pedidos ({{ state.requestedVacationItems().length }})</h3>
+            <p class="eyebrow">HISTORIAL</p>
+            <h3>Mis vacaciones ({{ state.requestedVacationItems().length }})</h3>
           </div>
         </header>
 
         <p class="side-card-subtitle">
-          Los días cuya fecha aún no ha pasado se pueden localizar en el calendario, modificar o cancelar.
+          Puedes modificar o cancelar los días futuros.
         </p>
 
-        <!-- Filtros de la lista -->
-        <div class="filter-pills" role="tablist" aria-label="Filtrar vacaciones pedidas">
+        <div class="filter-pills" role="tablist" aria-label="Filtrar vacaciones">
           <button
             type="button"
             class="filter-pill"
@@ -545,13 +176,13 @@
 
         @if (state.loading() && state.requestedVacationItems().length === 0) {
           <div class="empty-box">
-            <p class="empty-title">Cargando tus días de vacaciones…</p>
+            <p class="empty-title">Cargando vacaciones…</p>
           </div>
         } @else if (state.filteredRequestedItems().length === 0) {
           <div class="empty-box">
-            <p class="empty-title">No hay días de vacaciones en esta vista</p>
+            <p class="empty-title">No hay días en esta vista</p>
             <p class="empty-hint">
-              Los días que guardes desde el calendario aparecerán listados aquí.
+              Los días que guardes desde el calendario aparecerán aquí.
             </p>
           </div>
         } @else {
@@ -568,10 +199,10 @@
                       <span class="weekday-tag">{{ item.weekdayName }}</span>
                       @if (item.canModify) {
                         <span class="state-tag modifiable">
-                          {{ item.isToday ? 'Hoy · Modificable' : 'Próximo · Modificable' }}
+                          {{ item.isToday ? 'Hoy' : 'Próximo' }}
                         </span>
                       } @else {
-                        <span class="state-tag past">Fecha pasada</span>
+                        <span class="state-tag past">Pasado</span>
                       }
                     </div>
                     <strong class="requested-date-title">{{ item.formattedDate }}</strong>
@@ -594,7 +225,7 @@
                         class="btn-delete-item"
                         [disabled]="state.modifyingLoading() || state.deletingId() === item.id"
                         (click)="handleDeleteVacation(item)"
-                        title="Cancelar este día de vacaciones"
+                        title="Cancelar este día"
                       >
                         {{ state.deletingId() === item.id ? '…' : 'Quitar' }}
                       </button>
@@ -602,11 +233,10 @@
                   }
                 </div>
 
-                <!-- Editor inline cuando este día está en modo modificación -->
                 @if (state.editingVacation()?.fecha === item.fecha) {
                   <div class="inline-edit-box">
                     <label class="inline-edit-label">
-                      Nueva fecha (o pulsa en un día libre del calendario superior):
+                      Nueva fecha (o elige un día libre en el calendario):
                     </label>
                     <div class="inline-edit-row">
                       <input
@@ -652,9 +282,9 @@
   @if (mcpModalOpen()) {
     <div class="mcp-modal-host">
       <app-modal-shell
-        eyebrow="AGENTE DE IA · CONEXIÓN MCP"
-        title="Conecta tu Agente de IA"
-        subtitle="Obtén tu API Token personal para autenticar tu asistente de IA mediante OAuth 2.1 (pegando la URL del servidor) o lanzando un prompt en el agente para crear el plugin y conectar el MCP."
+        eyebrow="CONEXIÓN MCP"
+        title="Conectar agente de IA"
+        subtitle="Conecta tu asistente usando la URL del servidor MCP y tu API Key personal."
         (closeModal)="closeMcpModal()"
       >
         <div class="mcp-modal-body">
@@ -668,26 +298,26 @@
             >
               {{
                 state.loadingApiToken()
-                  ? 'Obteniendo API Token…'
+                  ? 'Obteniendo token…'
                   : state.apiToken()
-                    ? 'Actualizar API Token'
-                    : 'Obtener API Token'
+                    ? 'Actualizar token'
+                    : 'Mostrar API Token'
               }}
             </button>
           </div>
 
           @if (!state.apiToken()) {
             <div class="empty-box mcp-empty-box">
-              <p class="empty-title">API Token no revelado todavía</p>
+              <p class="empty-title">Token oculto</p>
               <p class="empty-hint">
-                Pulsa <strong>«Obtener API Token»</strong> para ver la URL del servidor MCP, tu clave personal y el prompt listo para lanzar en tu agente de IA y crear el plugin con la conexión MCP.
+                Pulsa <strong>Mostrar API Token</strong> para ver tus credenciales y el prompt de configuración.
               </p>
             </div>
           } @else {
             <div class="mcp-credentials-grid">
               <div class="mcp-credential-box">
                 <div class="mcp-box-top">
-                  <span class="mcp-box-label">Tu API Key (para autorizar OAuth o cabecera <code>x-api-key</code>)</span>
+                  <span class="mcp-box-label">API Key (cabecera <code>x-api-key</code>)</span>
                   <div class="mcp-box-actions">
                     <button
                       type="button"
@@ -695,7 +325,7 @@
                       [class.copied]="copiedField() === 'token'"
                       (click)="copyApiToken()"
                     >
-                      {{ copiedField() === 'token' ? '¡Copiada!' : 'Copiar API Key' }}
+                      {{ copiedField() === 'token' ? 'Copiada' : 'Copiar' }}
                     </button>
                   </div>
                 </div>
@@ -704,7 +334,7 @@
 
               <div class="mcp-credential-box">
                 <div class="mcp-box-top">
-                  <span class="mcp-box-label">Endpoint del servidor MCP (OAuth 2.1 / Streamable HTTP)</span>
+                  <span class="mcp-box-label">URL del servidor MCP</span>
                   <div class="mcp-box-actions">
                     <button
                       type="button"
@@ -712,7 +342,7 @@
                       [class.copied]="copiedField() === 'url'"
                       (click)="copyMcpUrl()"
                     >
-                      {{ copiedField() === 'url' ? '¡Copiada!' : 'Copiar URL' }}
+                      {{ copiedField() === 'url' ? 'Copiada' : 'Copiar' }}
                     </button>
                   </div>
                 </div>
@@ -722,24 +352,21 @@
 
             <div class="mcp-prompt-block">
               <div class="mcp-box-top">
-                <span class="mcp-box-label">Prompt para tu agente de IA (crear el plugin y conectar el MCP)</span>
+                <span class="mcp-box-label">Prompt de configuración rápida</span>
                 <button
                   type="button"
                   class="btn-mcp-primary"
                   [class.copied]="copiedField() === 'prompt'"
                   (click)="copyAgentPrompt()"
                 >
-                  {{ copiedField() === 'prompt' ? '¡Prompt copiado!' : 'Copiar prompt' }}
+                  {{ copiedField() === 'prompt' ? 'Copiado' : 'Copiar prompt' }}
                 </button>
               </div>
-              <p class="mcp-prompt-hint">
-                Pega y lanza este prompt en tu agente para que cree el plugin y configure automáticamente la conexión al servidor MCP:
-              </p>
               <pre class="mcp-prompt-pre"><code>{{ mcpAgentPrompt() }}</code></pre>
             </div>
 
             <div class="mcp-security-note" role="note">
-              <strong>Cómo conectarte:</strong> en agentes con inicio de sesión automático (<strong>Claude, ChatGPT, Cursor, VS Code</strong>), registra únicamente la <strong>URL del endpoint MCP</strong> y pega tu <strong>API Key</strong> cuando se abra la ventana de autorización OAuth 2.1. Si prefieres que tu agente lo configure creando un plugin, copia y lanza el <strong>prompt</strong> anterior. Si cierras, reseteas o recuperas tu sesión web, tu clave cambiará y deberás volver a autorizar al agente.
+              En <strong>Claude, ChatGPT, Cursor o VS Code</strong> basta con registrar la URL MCP y pegar la API Key al autorizar. Si cierras o reseteas tu sesión web, esta clave cambiará.
             </div>
           }
 

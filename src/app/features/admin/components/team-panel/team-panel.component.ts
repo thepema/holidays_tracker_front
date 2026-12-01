@@ -25,11 +25,12 @@ import {
   isUserPending,
 } from '../../../../core/models/user.model';
 import { UserColorPalette, getUserColor } from '../../../../core/models/vacation.model';
+import { AppIconComponent } from '../../../../shared/components/app-icon/app-icon.component';
 
 @Component({
   selector: 'app-team-panel',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, AppIconComponent],
   templateUrl: './team-panel.component.html',
   styleUrl: './team-panel.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

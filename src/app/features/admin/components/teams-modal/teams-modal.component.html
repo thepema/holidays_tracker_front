@@ -5,7 +5,6 @@
   (closeModal)="cancel.emit()"
 >
   <div class="teams-manager">
-    <!-- Columna izquierda: listado de equipos y botón crear -->
     <aside class="teams-sidebar" aria-label="Equipos registrados">
       <div class="sidebar-top">
         <span class="sidebar-label">Equipos ({{ teams().length }})</span>
@@ -15,7 +14,8 @@
           [class.is-active]="activeTeamId() === 'create'"
           (click)="startCreateTeam()"
         >
-          ＋ Nuevo equipo
+          <app-icon name="plus" [size]="13" />
+          <span>Nuevo equipo</span>
         </button>
       </div>
 
@@ -42,19 +42,18 @@
               [disabled]="saving()"
               (click)="onDeleteTeam(team, $event)"
             >
-              ✕
+              <app-icon name="x" [size]="13" />
             </button>
           </div>
         } @empty {
           <div class="teams-empty">
-            <p>Aún no hay equipos creados.</p>
-            <span>Crea el primero desde el formulario contiguo.</span>
+            <p>Sin equipos.</p>
+            <span>Crea el primero desde el formulario.</span>
           </div>
         }
       </div>
     </aside>
 
-    <!-- Columna derecha: formulario de creación/edición del equipo y asignación de miembros -->
     <section class="team-editor">
       <form class="editor-form" (ngSubmit)="submitTeam()">
         <div class="editor-header">

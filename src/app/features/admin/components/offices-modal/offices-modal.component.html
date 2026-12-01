@@ -5,7 +5,6 @@
   (closeModal)="cancel.emit()"
 >
   <div class="offices-manager">
-    <!-- Columna izquierda: listado de oficinas -->
     <aside class="offices-sidebar" aria-label="Oficinas registradas">
       <div class="sidebar-top">
         <span class="sidebar-label">Oficinas ({{ offices().length }})</span>
@@ -15,7 +14,8 @@
           [class.is-active]="activeOfficeId() === 'create'"
           (click)="startCreateOffice()"
         >
-          ＋ Nueva oficina
+          <app-icon name="plus" [size]="13" />
+          <span>Nueva oficina</span>
         </button>
       </div>
 
@@ -44,19 +44,18 @@
               [disabled]="saving()"
               (click)="onDeleteOffice(office, $event)"
             >
-              ✕
+              <app-icon name="x" [size]="13" />
             </button>
           </div>
         } @empty {
           <div class="offices-empty">
-            <p>Aún no hay oficinas creadas.</p>
-            <span>Crea la primera desde el formulario contiguo.</span>
+            <p>Sin oficinas.</p>
+            <span>Crea la primera desde el formulario.</span>
           </div>
         }
       </div>
     </aside>
 
-    <!-- Columna derecha: datos/personas y calendarios/festivos -->
     <section class="office-editor">
       <div class="editor-header">
         <span class="editor-mode-badge">
@@ -237,8 +236,11 @@
             @if (activeYearCalendar(); as cal) {
               <div class="calendar-status-actions">
                 <span class="calendar-exists-badge">
-                  ✓ Calendario {{ cal.anio }} activo ({{ visibleYearHolidays().length }}
-                  {{ visibleYearHolidays().length === 1 ? 'festivo' : 'festivos' }})
+                  <app-icon name="check" [size]="13" [strokeWidth]="2.5" />
+                  <span>
+                    Calendario {{ cal.anio }} activo ({{ visibleYearHolidays().length }}
+                    {{ visibleYearHolidays().length === 1 ? 'festivo' : 'festivos' }})
+                  </span>
                 </span>
                 <button
                   type="button"
@@ -256,7 +258,8 @@
                 [disabled]="saving()"
                 (click)="onCreateYearCalendar()"
               >
-                ＋ Habilitar calendario {{ selectedYear() }}
+                <app-icon name="plus" [size]="13" />
+                <span>Habilitar calendario {{ selectedYear() }}</span>
               </button>
             }
           </div>
@@ -293,7 +296,8 @@
                 class="btn-add-holiday"
                 [disabled]="saving() || !holidayDate() || !holidayName().trim()"
               >
-                ＋ Añadir
+                <app-icon name="plus" [size]="13" />
+                <span>Añadir</span>
               </button>
             </div>
           </form>
@@ -315,7 +319,9 @@
                   <li class="holiday-row">
                     <div class="holiday-info">
                       <div class="holiday-title-line">
-                        <span class="holiday-star" aria-hidden="true">★</span>
+                        <span class="holiday-star" aria-hidden="true">
+                          <app-icon name="star" [size]="13" />
+                        </span>
                         <strong class="holiday-name">{{ holiday.nombre }}</strong>
                       </div>
                       <span class="holiday-date-meta">
@@ -329,7 +335,8 @@
                       (click)="onDeleteHoliday(holiday)"
                       title="Eliminar día festivo"
                     >
-                      ✕ Eliminar
+                      <app-icon name="x" [size]="13" />
+                      <span>Eliminar</span>
                     </button>
                   </li>
                 }

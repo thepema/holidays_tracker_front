@@ -1,3 +1,4 @@
+import { BaseCalendarDayCell } from '../../shared/utils/calendar.utils';
 import { OfficeHoliday, UserTeamBadge } from './user.model';
 
 export interface UserColorPalette {
@@ -36,13 +37,7 @@ export interface CalendarVacationUser {
   color: UserColorPalette;
 }
 
-export interface CalendarDayCell {
-  date: Date | null;
-  dayNumber: number | null;
-  dateKey: string | null;
-  isToday: boolean;
-  isWeekend: boolean;
-  isHoliday: boolean;
+export interface CalendarDayCell extends BaseCalendarDayCell {
   holidays: OfficeHoliday[];
   vacationCount: number;
   userNames: string[];
