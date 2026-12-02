@@ -14,13 +14,11 @@
   grid-column: 1 / -1;
 }
 
-.field span {
+.field > span,
+.teams-field-header span {
   color: var(--text-primary);
   font-size: 12px;
   font-weight: 600;
-}
-.chip-name{
-  color: var(--text-on-accent);
 }
 .field input,
 .field select {
@@ -148,6 +146,12 @@
   border-color: var(--accent-primary);
   color: var(--text-on-accent);
   box-shadow: 0 2px 6px rgba(14, 51, 69, 0.18);
+}
+
+.team-select-chip.is-selected:hover {
+  background: var(--accent-darker);
+  border-color: var(--accent-darker);
+  color: var(--text-on-accent);
 }
 
 .chip-check {
