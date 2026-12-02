@@ -1,7 +1,4 @@
--Revisar admin-state
--user-dashboard.component
-
-contienen toda la logica
+- para ver % de gente que está de vacas
 
 
 Hablar con Indra

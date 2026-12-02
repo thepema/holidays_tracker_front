@@ -19,7 +19,9 @@
   font-size: 12px;
   font-weight: 600;
 }
-
+.chip-name{
+  color: var(--text-on-accent);
+}
 .field input,
 .field select {
   width: 100%;
